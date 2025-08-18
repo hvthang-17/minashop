@@ -62,17 +62,17 @@
                                 <li class="menu-item has-children">
                                     <a href="javascript:void(0);" class="menu-item-button">
                                         <div class="icon"><i class="icon-shopping-cart"></i></div>
-                                        <div class="text">Các sản phẩm</div>
+                                        <div class="text">Sản phẩm</div>
                                     </a>
                                     <ul class="sub-menu">
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.product.add') }}" class="">
-                                                <div class="text">Sản phẩm mới</div>
+                                                <div class="text">Thêm sản phẩm</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.products') }}" class="">
-                                                <div class="text">Sản phẩm</div>
+                                                <div class="text">Danh sách</div>
                                             </a>
                                         </li>
                                     </ul>
@@ -85,12 +85,12 @@
                                     <ul class="sub-menu">
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.brand.add') }}" class="">
-                                                <div class="text">Thương hiệu mới</div>
+                                                <div class="text">Thêm thương hiệu</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.brands') }}" class="">
-                                                <div class="text">Các thương hiệu</div>
+                                                <div class="text">Danh sách</div>
                                             </a>
                                         </li>
                                     </ul>
@@ -103,12 +103,12 @@
                                     <ul class="sub-menu">
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.category.add') }}" class="">
-                                                <div class="text">Danh mục mới</div>
+                                                <div class="text">Thêm danh mục</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
                                             <a href="{{ route('admin.categories') }}" class="">
-                                                <div class="text">Các danh mục</div>
+                                                <div class="text">Danh sách</div>
                                             </a>
                                         </li>
                                     </ul>
@@ -334,7 +334,7 @@
 
 
                         <div class="bottom-page">
-                            <div class="body-text">Copyright © 2024 TT Antiques</div>
+                            <div class="body-text">Copyright © 2025 Mina Shop</div>
                         </div>
                     </div>
 

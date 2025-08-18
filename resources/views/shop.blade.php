@@ -20,7 +20,6 @@
             color: orange;
         }
 
-        /* CSS cho phần slide */
         .slide-shop {
             position: relative;
             height: 60vh;
@@ -32,7 +31,6 @@
             background-position: center;
             position: relative;
             height: 60vh;
-            /* Đảm bảo chiều cao phù hợp */
         }
 
         .slideshop-split {
@@ -182,16 +180,16 @@
                         <div id="accordion-filter-price" class="accordion-collapse collapse show border-0"
                             aria-labelledby="accordion-heading-price" data-bs-parent="#price-filters">
                             <input class="price-range-slider" type="text" name="price_range" value=""
-                                data-slider-min="100" data-slider-max="900" data-slider-step="5"
-                                data-slider-value="[{{ $min_price }},{{ $max_price }}]" data-currency="$" />
+                                data-slider-min="100000" data-slider-max="1000000" data-slider-step="5"
+                                data-slider-value="[{{ $min_price }},{{ $max_price }}]" data-currency="" />
                             <div class="price-range__info d-flex align-items-center mt-2">
                                 <div class="me-auto">
                                     <span class="text-secondary">Giá tối thiểu: </span>
-                                    <span class="price-range__min">$100</span>
+                                    <span class="price-range__min">100K</span>
                                 </div>
                                 <div>
                                     <span class="text-secondary">Giá tối đa: </span>
-                                    <span class="price-range__max">$900</span>
+                                    <span class="price-range__max">1 triệu</span>
                                 </div>
                             </div>
                         </div>
@@ -221,17 +219,17 @@
                             <div class="slide-split slideshop-split h-100 d-block d-md-flex overflow-hidden">
                                 <div class="slide-split_media slideshop-media position-relative">
                                     <div class="slideshow-bg slideshop-bg"
-                                        style="background-image: url(https://cdn.shopify.com/s/files/1/0697/0775/9932/files/shop_access_between_bg.jpg); background-size: cover; background-position: center;">
+                                        style="background-image: url('assets/images/shop/slide1.jpg'); background-size: cover; background-position: center;">
                                         <div
                                             class="slide-split_text position-absolute top-50 start-50 translate-middle text-center text-white">
                                             <h2 class="text-uppercase section-title fw-normal mb-3 animate animate_fade animate_btt animate_delay-2 text-white"
                                                 style="font-size: 1.9rem; line-height: 1.2;">
-                                                Đồ cổ <br /><strong>TT ANTIQUES</strong>
+                                                Mỹ phẩm <br /><strong>Mina Shop</strong>
                                             </h2>
                                             <p class="mb-0 animate animate_fade animate_btt animate_delay-5">
-                                                Khám phá vẻ đẹp vượt thời gian trong từng món đồ cổ. Từ giá trị lịch sử đến
-                                                nghệ thuật tinh hoa, chúng tôi mang đến những tác phẩm độc đáo dành riêng
-                                                cho bạn.
+                                                Khám phá thế giới mỹ phẩm chính hãng, từ chăm sóc da, trang điểm đến nước
+                                                hoa và phụ kiện.
+                                                Mina Shop mang đến cho bạn vẻ đẹp tự tin và tỏa sáng mỗi ngày.
                                             </p>
                                         </div>
                                     </div>
@@ -244,16 +242,16 @@
                             <div class="slide-split slideshop-split h-100 d-block d-md-flex overflow-hidden">
                                 <div class="slide-split_media slideshop-media position-relative">
                                     <div class="slideshow-bg slideshop-bg"
-                                        style="background-image: url('assets/images/shop/shop_banner4.jpg'); background-size: cover; background-position: center;">
+                                        style="background-image: url('assets/images/shop/slide2.jpg'); background-size: cover; background-position: center;">
                                         <div
                                             class="slide-split_text position-absolute top-50 start-50 translate-middle text-center text-white">
                                             <h2 class="text-uppercase section-title fw-normal mb-3 animate animate_fade animate_btt animate_delay-2 text-white"
                                                 style="font-size: 1.9rem; line-height: 1.2;">
-                                                Nghệ thuật<br /><strong>VƯỢT THỜI GIAN</strong>
+                                                Nghệ thuật <br /><strong>LÀM ĐẸP</strong>
                                             </h2>
                                             <p class="mb-0 animate animate_fade animate_btt animate_delay-5">
-                                                Mỗi món đồ cổ là một câu chuyện, một mảnh ghép của lịch sử và văn hóa, chờ
-                                                đợi được khám phá và trân trọng.
+                                                Mỗi sản phẩm mỹ phẩm là một sự kết hợp hoàn hảo giữa chất lượng và phong
+                                                cách, giúp bạn tỏa sáng tự tin mỗi ngày.
                                             </p>
                                         </div>
                                     </div>
@@ -266,16 +264,16 @@
                             <div class="slide-split slideshop-split h-100 d-block d-md-flex overflow-hidden">
                                 <div class="slide-split_media slideshop-media position-relative">
                                     <div class="slideshow-bg slideshop-bg"
-                                        style="background-image: url('assets/images/shop/shop_banner5.jpg'); background-size: cover; background-position: center;">
+                                        style="background-image: url('assets/images/shop/slide3.jpg'); background-size: cover; background-position: center;">
                                         <div
                                             class="slide-split_text position-absolute top-50 start-50 translate-middle text-center text-white">
                                             <h2 class="text-uppercase section-title fw-normal mb-3 animate animate_fade animate_btt animate_delay-2 text-white"
                                                 style="font-size: 1.9rem; line-height: 1.2;">
-                                                Tinh hoa <br /><strong>ĐỒ CỔ</strong>
+                                                Tinh hoa <br /><strong>MỸ PHẨM</strong>
                                             </h2>
                                             <p class="mb-0 animate animate_fade animate_btt animate_delay-5">
-                                                Gìn giữ di sản, truyền cảm hứng qua những món đồ cổ độc đáo và mang đậm dấu
-                                                ấn thời gian.
+                                                Chỉ bán hàng chính hãng từ 2017 - Mina Shop mang đến sự an tâm, chất lượng
+                                                và vẻ đẹp bền lâu cho khách hàng.
                                             </p>
                                         </div>
                                     </div>
@@ -407,36 +405,21 @@
                                     <div class="product-card__price d-flex">
                                         <span class="money price">
                                             @if ($product->sale_price)
-                                                <s>${{ $product->regular_price }}</s> ${{ $product->sale_price }}
+                                                <s>{{ $product->regular_price }} VNĐ</s> {{ $product->sale_price }} VNĐ
                                             @else
-                                                ${{ $product->regular_price }}
+                                                {{ $product->regular_price }} VNĐ
                                             @endif
                                         </span>
                                     </div>
                                     <div class="product-card__review d-flex align-items-center">
                                         <div class="reviews-group d-flex">
-                                            <svg class="review-star" viewBox="0 0 9 9"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_star" />
-                                            </svg>
-                                            <svg class="review-star" viewBox="0 0 9 9"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_star" />
-                                            </svg>
-                                            <svg class="review-star" viewBox="0 0 9 9"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_star" />
-                                            </svg>
-                                            <svg class="review-star" viewBox="0 0 9 9"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_star" />
-                                            </svg>
-                                            <svg class="review-star" viewBox="0 0 9 9"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_star" />
-                                            </svg>
+                                            <span> {{ number_format($product->averageRating(), 1) }}
+                                                <i class="fa fa-star" style="color: gold;"></i>
+                                            </span>
                                         </div>
-                                        <span class="reviews-note text-lowercase text-secondary ms-1">8k+ đánh giá</span>
+                                        <span
+                                            class="reviews-note text-lowercase text-secondary ms-1">{{ $product->comments->count() }}
+                                            đánh giá</span>
                                     </div>
 
                                     @if (Cart::instance('wishlist')->content()->where('id', $product->id)->count() > 0)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Address;
 use App\Models\Coupon;
+use App\Models\Product;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Transaction;
@@ -101,11 +102,13 @@ class CartController extends Controller
             }
             else
             {
-                $discount = (Cart::instance('cart')->subtotal() * $coupon['value']) / 100;
+                // $discount = (Cart::instance('cart')->subtotal() * $coupon['value']) / 100;
+                $discount = (floatval(str_replace(',', '', Cart::instance('cart')->subtotal())) * $coupon['value']) / 100;
             }
 
             // Tính toán lại các giá trị sau giảm giá
-            $subtotalAfterDiscount = Cart::instance('cart')->subtotal() - $discount;
+            // $subtotalAfterDiscount = Cart::instance('cart')->subtotal() - $discount;
+            $subtotalAfterDiscount = floatval(str_replace(',', '', Cart::instance('cart')->subtotal())) - $discount;
             $taxAfterDiscount = ($subtotalAfterDiscount * config('cart.tax')) / 100;
             $totalAfterDiscount = $subtotalAfterDiscount + $taxAfterDiscount;
 
@@ -140,6 +143,23 @@ class CartController extends Controller
     public function place_an_order(Request $request)
     {
         $user_id = Auth::user()->id;
+
+        foreach (Cart::instance('cart')->content() as $item) {
+    $product = Product::find($item->id);
+
+    if (!$product) {
+        return view('order-error', [
+            'message' => 'Sản phẩm "' . $item->name . '" không tồn tại trong hệ thống.'
+        ]);
+    }
+
+    if ($product->quantity < $item->qty) {
+        return view('order-error', [
+            'message' => 'Sản phẩm ' . $item->name . ' chỉ còn lại ' . $product->quantity . ' sản phẩm, không đủ số lượng bạn yêu cầu.'
+        ]);
+    }
+}
+
         $address = Address::where('user_id',$user_id)->where('isdefault',true)->first();
 
         if(!$address)
@@ -201,6 +221,13 @@ class CartController extends Controller
             $orderItem->price = $item->price;
             $orderItem->quantity = $item->qty;
             $orderItem->save();
+
+            $product = Product::find($item->id);
+            if ($product) {
+                $product->quantity = $product->quantity - $item->qty;
+                $product->save();
+    }
+
         }
 
         if($request->mode == 'card')
@@ -230,34 +257,29 @@ class CartController extends Controller
         return redirect()->route('cart.order.confirmation', compact('order'));
     }
 
-    public function setAmountforCheckout()
+public function setAmountforCheckout()
 {
     if (!Cart::instance('cart')->content()->count() > 0) {
         Session::forget('checkout');
         return;
     }
 
-    if (Session::has('coupon'))
-    {
-        Session::put('checkout',[
-            'discount' => Session::get('discounts')['discount'],
-            'subtotal' => Session::get('discounts')['subtotal'],
-            'tax' => Session::get('discounts')['tax'],
-            'total' => Session::get('discounts')['total'],
+    if (Session::has('coupon')) {
+        Session::put('checkout', [
+            'discount' => floatval(str_replace(',', '', Session::get('discounts')['discount'])),
+            'subtotal' => floatval(str_replace(',', '', Session::get('discounts')['subtotal'])),
+            'tax'      => floatval(str_replace(',', '', Session::get('discounts')['tax'])),
+            'total'    => floatval(str_replace(',', '', Session::get('discounts')['total'])),
         ]);
-    }
-    else
-    {
-        Session::put('checkout',[
+    } else {
+        Session::put('checkout', [
             'discount' => 0,
-            'subtotal' => Cart::instance('cart')->subtotal(),
-            'tax' => Cart::instance('cart')->tax(),
-            'total' => Cart::instance('cart')->total(),
+            'subtotal' => floatval(str_replace(',', '', Cart::instance('cart')->subtotal())),
+            'tax'      => floatval(str_replace(',', '', Cart::instance('cart')->tax())),
+            'total'    => floatval(str_replace(',', '', Cart::instance('cart')->total())),
         ]);
     }
-
 }
-
 
     public function order_confirmation()
     {

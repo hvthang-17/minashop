@@ -140,7 +140,7 @@
                         {{$item->name}} x {{$item->qty}}
                       </td>
                       <td align="right">
-                        ${{$item->subtotal()}}
+                        {{$item->subtotal()}} VNĐ
                       </td>
                     </tr>
                     @endforeach
@@ -152,15 +152,15 @@
                     <tbody>
                         <tr>
                           <th>Tạm tính</th>
-                          <td class="text-right">${{Cart::instance('cart')->subtotal()}}</td>
+                          <td class="text-right">{{Cart::instance('cart')->subtotal()}} VNĐ</td>
                         </tr>
                         <tr>
                           <th>Giảm giá {{Session::get('coupon')['code']}}</th>
-                          <td class="text-right">${{Session::get('discounts')['discount']}}</td>
+                          <td class="text-right">{{Session::get('discounts')['discount']}} VNĐ</td>
                         </tr>
                         <tr>
                           <th>Tạm tính sau khi giảm giá</th>
-                          <td class="text-right">${{Session::get('discounts')['subtotal']}}</td>
+                          <td class="text-right">{{Session::get('discounts')['subtotal']}} VNĐ</td>
                         </tr>
                         <tr>
                           <th>Vận chuyển</th>
@@ -168,11 +168,11 @@
                         </tr>
                         <tr>
                           <th>VAT</th>
-                          <td class="text-right">${{Session::get('discounts')['tax']}}</td>
+                          <td class="text-right">{{Session::get('discounts')['tax']}} VNĐ</td>
                         </tr>
                         <tr>
                           <th>Tổng cộng</th>
-                          <td class="text-right">${{Session::get('discounts')['total']}}</td>
+                          <td class="text-right">{{Session::get('discounts')['total']}} VNĐ</td>
                         </tr>
                       </tbody>
                   </table>
@@ -181,7 +181,7 @@
                   <tbody>
                     <tr>
                       <th>TẠM TÍNH</th>
-                      <td class="text-right">${{Cart::instance('cart')->subtotal()}}</td>
+                      <td class="text-right">{{Cart::instance('cart')->subtotal()}} VNĐ</td>
                     </tr>
                     <tr>
                       <th>VẬN CHUYỂN</th>
@@ -189,11 +189,11 @@
                     </tr>
                     <tr>
                       <th>VAT</th>
-                      <td class="text-right">${{Cart::instance('cart')->tax()}}</td>
+                      <td class="text-right">{{Cart::instance('cart')->tax()}} VNĐ</td>
                     </tr>
                     <tr>
                       <th>TỔNG CỘNG</th>
-                      <td class="text-right">${{Cart::instance('cart')->total()}}</td>
+                      <td class="text-right">{{Cart::instance('cart')->total()}} VNĐ</td>
                     </tr>
                   </tbody>
                 </table>

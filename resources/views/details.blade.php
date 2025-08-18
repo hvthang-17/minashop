@@ -100,30 +100,19 @@
                     <h1 class="product-single__name">{{ $product->name }}</h1>
                     <div class="product-single__rating">
                         <div class="reviews-group d-flex">
-                            <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-                                <use href="#icon_star" />
-                            </svg>
-                            <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-                                <use href="#icon_star" />
-                            </svg>
-                            <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-                                <use href="#icon_star" />
-                            </svg>
-                            <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-                                <use href="#icon_star" />
-                            </svg>
-                            <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-                                <use href="#icon_star" />
-                            </svg>
+                            <span> {{ number_format($product->averageRating(), 1) }}
+                                <i class="fa fa-star" style="color: gold;"></i>
+                            </span>
                         </div>
-                        <span class="reviews-note text-lowercase text-secondary ms-1">8k+ đánh giá</span>
+                        <span class="reviews-note text-lowercase text-secondary ms-1">{{ $product->comments->count() }}
+                            đánh giá</span>
                     </div>
                     <div class="product-single__price">
                         <span class="current-price">
                             @if ($product->sale_price)
-                                <s>${{ $product->regular_price }}</s> ${{ $product->sale_price }}
+                                <s>{{ $product->regular_price }} VNĐ</s> {{ $product->sale_price }} VNĐ
                             @else
-                                ${{ $product->regular_price }}
+                                {{ $product->regular_price }} VNĐ
                             @endif
                         </span>
                     </div>
@@ -146,7 +135,8 @@
                                 <input type="hidden" name="name" value="{{ $product->name }}">
                                 <input type="hidden" name="price"
                                     value="{{ $product->sale_price == '' ? $product->regular_price : $product->sale_price }}">
-                                <button type="submit" class="btn btn-primary btn-addtocart" data-aside="cartDrawer">Thêm vào giỏ hàng</button>
+                                <button type="submit" class="btn btn-primary btn-addtocart" data-aside="cartDrawer">Thêm
+                                    vào giỏ hàng</button>
                             </div>
                         </form>
                     @endif
@@ -230,6 +220,10 @@
                             <label>Danh mục:</label>
                             <span>{{ $product->category->name }}</span>
                         </div>
+                        <div class="meta-item">
+                            <label>Số lượng sản phẩm còn:</label>
+                            <span>{{ $product->quantity }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -247,7 +241,8 @@
                     </li>
                     <li class="nav-item" role="presentation">
                         <a class="nav-link nav-link_underscore" id="tab-reviews-tab" data-bs-toggle="tab"
-                            href="#tab-reviews" role="tab" aria-controls="tab-reviews" aria-selected="false">Đánh giá</a>
+                            href="#tab-reviews" role="tab" aria-controls="tab-reviews" aria-selected="false">Đánh
+                            giá</a>
                     </li>
                 </ul>
                 <div class="tab-content">
@@ -262,51 +257,52 @@
                         <div class="product-single__addtional-info">
                             <div class="item">
                                 <label class="h6">ID sản phẩm:</label>
-                                <span>{{ $product->id}}</span>
+                                <span>{{ $product->id }}</span>
                             </div>
                             <div class="item">
                                 <label class="h6">Tên sản phẩm:</label>
-                                <span>{{ $product->name}} </span>
+                                <span>{{ $product->name }} </span>
                             </div>
                             <div class="item">
                                 <label class="h6">Giá gốc:</label>
-                                <span>{{ $product->regular_price}}</span>
+                                <span>{{ $product->regular_price }}</span>
                             </div>
                             <div class="item">
                                 <label class="h6">Giá bán:</label>
-                                <span>{{ $product->sale_price}}</span>
+                                <span>{{ $product->sale_price }}</span>
                             </div>
                             <div class="item">
                                 <label class="h6">Mã sản phẩm:</label>
-                                <span>{{ $product->SKU}}</span>
+                                <span>{{ $product->SKU }}</span>
                             </div>
                             <div class="item">
                                 <label class="h6">Trình trạng sản phẩm:</label>
-                                <span>{{ $product->stock_status}}</span>
+                                <span>{{ $product->stock_status }}</span>
                             </div>
                             <div class="item">
                                 <label class="h6">Số lượng sản phẩm có:</label>
-                                <span>{{ $product->quantity}}</span>
-                            </div>
+                                <span>{{ $product->quantity }}</span>
                             </div>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="tab-reviews" role="tabpanel" aria-labelledby="tab-reviews-tab">
-                        <h2 class="product-single__reviews-title">Đánh giá</h2>
-                        <div class="product-single__reviews-list">
+                </div>
+                <div class="tab-pane fade" id="tab-reviews" role="tabpanel" aria-labelledby="tab-reviews-tab">
+                    <h2 class="product-single__reviews-title">Đánh giá</h2>
+                    <div class="product-single__reviews-list">
 
-                            @if ($product->comments && $product->comments->isNotEmpty())
+                        @if ($product->comments && $product->comments->isNotEmpty())
                             @foreach ($product->comments as $comment)
                                 <div class="product-single__reviews-item">
                                     <div class="customer-avatar">
-                                        <img loading="lazy" src="assets/images/avatar.jpg" alt="Avatar của khách hàng" />
+                                        <img loading="lazy" src= {{ asset('assets/images/avatar.jpg') }} alt="Avatar của khách hàng" />
                                     </div>
                                     <div class="customer-review">
                                         <div class="customer-name">
                                             <h6>{{ $comment->name }}</h6>
                                             <div class="reviews-group d-flex">
                                                 @for ($i = 1; $i <= $comment->rating; $i++)
-                                                    <svg class="review-star" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
+                                                    <svg class="review-star" viewBox="0 0 9 9"
+                                                        xmlns="http://www.w3.org/2000/svg">
                                                         <use href="#icon_star" />
                                                     </svg>
                                                 @endfor
@@ -324,68 +320,73 @@
                         @endif
 
 
-                        </div>
-                        <div class="product-single__review-form">
-                            <form name="customer-review-form" action="{{ route('comments.store', $product->id) }}" method="POST">
-                                @csrf
-                                <h5>Hãy là người đầu tiên đánh giá sản phẩm</h5>
-                                <p>Địa chỉ email của bạn sẽ không được công bố. Các trường bắt buộc được đánh dấu *</p>
-                                <div class="select-star-rating">
-                                    <label>Đánh giá của bạn *</label>
-                                    <span class="star-rating">
-                                        <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
-                                            viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
-                                        </svg>
-                                        <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
-                                            viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
-                                        </svg>
-                                        <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
-                                            viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
-                                        </svg>
-                                        <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
-                                            viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
-                                        </svg>
-                                        <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
-                                            viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
-                                        </svg>
-                                    </span>
-                                    <input type="hidden" id="form-input-rating" name="rating" value="" />
-                                </div>
-                                <div class="mb-4">
-                                    <textarea id="form-input-review" name="review" class="form-control form-control_gray" cols="30" rows="8"></textarea>
-                                </div>
-                                <div class="form-label-fixed mb-4">
-                                    <label for="form-input-name" class="form-label">Họ và tên *</label>
-                                    <input id="form-input-name" name="name" class="form-control form-control-md form-control_gray" required>
-                                </div>
-                                <div class="form-label-fixed mb-4">
-                                    <label for="form-input-email" class="form-label">Địa chỉ email *</label>
-                                    <input id="form-input-email" name="email" class="form-control form-control-md form-control_gray" required>
-                                </div>
-                                <div class="form-check mb-4">
-                                    <input class="form-check-input form-check-input_fill" type="checkbox" value="" id="remember_checkbox">
-                                    <label class="form-check-label" for="remember_checkbox">
-                                        Lưu họ và tên, email và trang web của tôi trên trình duyệt này cho lần bình luận
-                                        tiếp theo.
-                                    </label>
-                                </div>
-                                <div class="form-action">
-                                    <button type="submit" class="btn btn-primary">Gửi bình luận</button>
-                                </div>
-                            </form>
-                        </div>
+                    </div>
+                    <div class="product-single__review-form">
+                        <form name="customer-review-form" action="{{ route('comments.store', $product->id) }}"
+                            method="POST">
+                            @csrf
+                            <h5>Hãy là người đầu tiên đánh giá sản phẩm</h5>
+                            <p>Địa chỉ email của bạn sẽ không được công bố. Các trường bắt buộc được đánh dấu *</p>
+                            <div class="select-star-rating">
+                                <label>Đánh giá của bạn *</label>
+                                <span class="star-rating">
+                                    <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
+                                        viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
+                                    </svg>
+                                    <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
+                                        viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
+                                    </svg>
+                                    <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
+                                        viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
+                                    </svg>
+                                    <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
+                                        viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
+                                    </svg>
+                                    <svg class="star-rating__star-icon" width="12" height="12" fill="#ccc"
+                                        viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1429 5.04687C11.1429 4.84598 10.9286 4.76562 10.7679 4.73884L7.40625 4.25L5.89955 1.20312C5.83929 1.07589 5.72545 0.928571 5.57143 0.928571C5.41741 0.928571 5.30357 1.07589 5.2433 1.20312L3.73661 4.25L0.375 4.73884C0.207589 4.76562 0 4.84598 0 5.04687C0 5.16741 0.0870536 5.28125 0.167411 5.3683L2.60491 7.73884L2.02902 11.0871C2.02232 11.1339 2.01563 11.1741 2.01563 11.221C2.01563 11.3951 2.10268 11.5558 2.29688 11.5558C2.39063 11.5558 2.47768 11.5223 2.56473 11.4754L5.57143 9.89509L8.57813 11.4754C8.65848 11.5223 8.75223 11.5558 8.84598 11.5558C9.04018 11.5558 9.12054 11.3951 9.12054 11.221C9.12054 11.1741 9.12054 11.1339 9.11384 11.0871L8.53795 7.73884L10.9688 5.3683C11.0558 5.28125 11.1429 5.16741 11.1429 5.04687Z" />
+                                    </svg>
+                                </span>
+                                <input type="hidden" id="form-input-rating" name="rating" value="" />
+                            </div>
+                            <div class="mb-4">
+                                <textarea id="form-input-review" name="review" class="form-control form-control_gray" cols="30"
+                                    rows="8"></textarea>
+                            </div>
+                            <div class="form-label-fixed mb-4">
+                                <label for="form-input-name" class="form-label">Họ và tên *</label>
+                                <input id="form-input-name" name="name"
+                                    class="form-control form-control-md form-control_gray" required>
+                            </div>
+                            <div class="form-label-fixed mb-4">
+                                <label for="form-input-email" class="form-label">Địa chỉ email *</label>
+                                <input id="form-input-email" name="email"
+                                    class="form-control form-control-md form-control_gray" required>
+                            </div>
+                            <div class="form-check mb-4">
+                                <input class="form-check-input form-check-input_fill" type="checkbox" value=""
+                                    id="remember_checkbox">
+                                <label class="form-check-label" for="remember_checkbox">
+                                    Lưu họ và tên, email và trang web của tôi trên trình duyệt này cho lần bình luận
+                                    tiếp theo.
+                                </label>
+                            </div>
+                            <div class="form-action">
+                                <button type="submit" class="btn btn-primary">Gửi bình luận</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
+            </div>
             </div>
         </section>
         <section class="products-carousel container">
@@ -442,7 +443,8 @@
                                     </a>
                                     @if (Cart::instance('cart')->content()->where('id', $rproduct->id)->count() > 0)
                                         <a href="{{ route('cart.index') }}"
-                                            class="pc__atc btn anim_appear-bottom btn position-absolute border-0 text-uppercase fw-medium btn-warning mb-3">Đến giỏ hàng</a>
+                                            class="pc__atc btn anim_appear-bottom btn position-absolute border-0 text-uppercase fw-medium btn-warning mb-3">Đến
+                                            giỏ hàng</a>
                                     @else
                                         <input type="hidden" name="id" value="{{ $rproduct->id }}">
                                         <input type="hidden" name="quantity" value="1">
@@ -453,7 +455,8 @@
                                             @csrf
                                             <button type="submit"
                                                 class="pc__atc btn anim_appear-bottom btn position-absolute border-0 text-uppercase fw-medium"
-                                                data-aside="cartDrawer" title="Thêm vào giỏ hàng">Thêm vào giỏ hàng</button>
+                                                data-aside="cartDrawer" title="Thêm vào giỏ hàng">Thêm vào giỏ
+                                                hàng</button>
                                         </form>
                                     @endif
                                 </div>
@@ -466,9 +469,9 @@
                                     <div class="product-card__price d-flex">
                                         <span class="money price">
                                             @if ($rproduct->sale_price)
-                                                <s>${{ $rproduct->regular_price }}</s> ${{ $rproduct->sale_price }}
+                                                <s>{{ $rproduct->regular_price }} VNĐ</s> {{ $rproduct->sale_price }} VNĐ
                                             @else
-                                                ${{ $rproduct->regular_price }}
+                                                {{ $rproduct->regular_price }} VNĐ
                                             @endif
                                         </span>
                                     </div>

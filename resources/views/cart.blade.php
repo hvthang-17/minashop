@@ -65,7 +65,7 @@
                   </div>
                 </td>
                 <td>
-                  <span class="shopping-cart__product-price">${{$item->price}}</span>
+                  <span class="shopping-cart__product-price">{{$item->price}} VNĐ</span>
                 </td>
                 <td>
                   <div class="qty-control position-relative">
@@ -83,7 +83,7 @@
                   </div>
                 </td>
                 <td>
-                  <span class="shopping-cart__subtotal">${{$item->subTotal()}}</span>
+                  <span class="shopping-cart__subtotal">{{$item->subTotal()}} VNĐ</span>
                 </td>
                 <td>
                   <form method="POST" action="{{route('cart.item.remove', ['rowId'=>$item->rowId])}}">
@@ -145,15 +145,15 @@
                 <tbody>
                   <tr>
                     <th>Tạm tính</th>
-                    <td>${{Cart::instance('cart')->subtotal()}}</td>
+                    <td>{{Cart::instance('cart')->subtotal()}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Giảm giá {{Session::get('coupon')['code']}}</th>
-                    <td>${{Session::get('discounts')['discount']}}</td>
+                    <td>{{Session::get('discounts')['discount']}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Tạm tính sau giảm giá</th>
-                    <td>${{Session::get('discounts')['subtotal']}}</td>
+                    <td>{{Session::get('discounts')['subtotal']}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Vận chuyển</th>
@@ -161,11 +161,11 @@
                   </tr>
                   <tr>
                     <th>VAT</th>
-                    <td>${{Session::get('discounts')['tax']}}</td>
+                    <td>{{Session::get('discounts')['tax']}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Tổng cộng</th>
-                    <td>${{Session::get('discounts')['total']}}</td>
+                    <td>{{Session::get('discounts')['total']}} VNĐ</td>
                   </tr>
                 </tbody>
               </table>
@@ -174,7 +174,7 @@
                 <tbody>
                   <tr>
                     <th>Tạm tính</th>
-                    <td>${{Cart::instance('cart')->subtotal()}}</td>
+                    <td>{{Cart::instance('cart')->subtotal()}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Vận chuyển</th>
@@ -182,11 +182,11 @@
                   </tr>
                   <tr>
                     <th>VAT</th>
-                    <td>${{Cart::instance('cart')->tax()}}</td>
+                    <td>{{Cart::instance('cart')->tax()}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Tổng cộng</th>
-                    <td>${{Cart::instance('cart')->total()}}</td>
+                    <td>{{Cart::instance('cart')->total()}} VNĐ</td>
                   </tr>
                 </tbody>
               </table>

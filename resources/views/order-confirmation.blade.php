@@ -74,7 +74,7 @@
                       {{$item->product->name}} x {{$item->quantity}}
                     </td>
                     <td class="text-right">
-                      ${{$item->price}}
+                      {{$item->price}} VNĐ
                     </td>
                   </tr>
                 @endforeach
@@ -85,11 +85,11 @@
               <tbody>
                 <tr>
                   <th>TẠM TÍNH</th>
-                  <td class="text-right">${{$order->subtotal}}</td>
+                  <td class="text-right">{{$order->subtotal}} VNĐ</td>
                 </tr>
                 <tr>
                     <th>GIẢM GIÁ</th>
-                    <td class="text-right">${{$order->discount}}</td>
+                    <td class="text-right">{{$order->discount}} VNĐ</td>
                   </tr>
                 <tr>
                   <th>VẬN CHUYỂN</th>
@@ -97,11 +97,11 @@
                 </tr>
                 <tr>
                   <th>VAT</th>
-                  <td class="text-right">${{$order->tax}}</td>
+                  <td class="text-right">{{$order->tax}} VNĐ</td>
                 </tr>
                 <tr>
                   <th>TỔNG CỘNG</th>
-                  <td class="text-right">${{$order->total}}</td>
+                  <td class="text-right">{{$order->total}} VNĐ</td>
                 </tr>
               </tbody>
             </table>

@@ -17,7 +17,11 @@ class HomeController extends Controller
         $categories = Category::orderBy('name')->get();
         $sproducts = Product::whereNotNull('sale_price')->where('sale_price','<>','')->inRandomOrder()->get()->take(8);
         $fproducts = Product::where('featured',1)->get()->take(8);
-        return view('index', compact('slides', 'categories', 'sproducts', 'fproducts'));
+        $topRatedProducts = Product::with('comments')
+            ->get()
+            ->sortByDesc(fn($product) => $product->averageRating())
+            ->take(8);
+        return view('index', compact('slides', 'categories', 'sproducts', 'fproducts', 'topRatedProducts'));
     }
 
     public function contact()

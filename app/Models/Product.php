@@ -24,4 +24,9 @@ class Product extends Model
         return $this->hasMany(Comment::class);
     }
 
+     public function averageRating()
+        {
+            return $this->comments()->avg('rating') ?? 0;
+        }
+
 }

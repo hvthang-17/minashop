@@ -17,8 +17,8 @@ class ShopController extends Controller
         $order = $request->query('order') ? $request->query('order') : -1;
         $f_brands = $request->query('brands');
         $f_categories = $request->query('categories');
-        $min_price = $request->query('min') ? $request->query('min') : 100;
-        $max_price = $request->query('max') ? $request->query('max') : 900;
+        $min_price = $request->query('min') ? $request->query('min') : 100000;
+        $max_price = $request->query('max') ? $request->query('max') : 1000000;
         switch($order)
         {
             case 1:
@@ -62,4 +62,11 @@ class ShopController extends Controller
         $rproducts = Product::where('slug','<>',$product_slug)->get()->take(8);
         return view('details', compact('product', 'rproducts'));
     }
+
+    public function averageRating()
+        {
+            return $this->comments()->avg('rating') ?? 0;
+        }
+
+
 }

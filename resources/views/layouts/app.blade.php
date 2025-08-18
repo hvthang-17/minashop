@@ -654,7 +654,7 @@
 
         <div class="footer-bottom">
             <div class="container d-md-flex align-items-center">
-                <span class="footer-copyright me-auto">©2025 Mina Shop- Mỹ phẩm chính hãng</span>
+                <span class="footer-copyright me-auto">©2025 Mina Shop - Mỹ phẩm chính hãng</span>
                 <div class="footer-settings d-md-flex align-items-center">
                     <a href="privacy-policy.html">Chính sách bảo mật</a> &nbsp;|&nbsp; <a
                         href="terms-conditions.html">Điều khoản &amp;

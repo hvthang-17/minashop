@@ -12,7 +12,7 @@
         }
 
         .about-us-header {
-            background-image: url('https://cdn.shopify.com/s/files/1/0697/0775/9932/files/mv.jpg?');
+            background-image: url('/assets/images/about/about-8.jpg');
             background-size: cover;
             background-position: center;
             padding: 80px 20px;
@@ -41,76 +41,6 @@
 
         .carousel-indicators .active {
             background-color: #C0C0C0;
-        }
-
-        .team-section {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background-image: url(https://kobeantique.com/cdn/shop/articles/DSC_1637.jpg?v=1683788922https://cdn.shopify.com/s/files/1/0697/0775/9932/files/about05_img01.jpg);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-color: rgba(0, 0, 0, 0.6);
-            background-blend-mode: overlay;
-            padding: 40px 20px;
-            border-radius: 10px;
-        }
-
-        .team-section h3 {
-            margin-bottom: 20px;
-            font-weight: bold;
-            color: #ffffff;
-        }
-
-        .team-section p {
-            margin-bottom: 40px;
-            color: #f0f0f0;
-            max-width: 600px;
-        }
-
-        .team-section .row {
-            display: flex;
-            justify-content: center;
-            gap: 50px;
-        }
-
-        .team-section .col-md-4 {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        .team-section img {
-            width: 150px;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 5px solid #fff;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            margin-bottom: 10px;
-        }
-
-        .team-section h5 {
-            margin-top: 10px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .team-section p.fs-6 {
-            color: #666;
-            font-size: 1rem;
-            text-align: center;
-            max-width: 280px;
         }
 
         .card {
@@ -149,15 +79,15 @@
         }
 
         .card1 {
-            background-image: url(https://cdn.shopify.com/s/files/1/0697/0775/9932/files/about03_img01.jpg);
+            background-image: url('/assets/images/about/about-5.jpg');
         }
 
         .card2 {
-            background-image: url(https://cdn.shopify.com/s/files/1/0697/0775/9932/files/about04_img02.jpg);
+            background-image: url('/assets/images/about/about-6.jpg');
         }
 
         .card3 {
-            background-image: url(https://cdn.shopify.com/s/files/1/0697/0775/9932/files/about04_img01.jpg);
+            background-image: url('/assets/images/about/about-7.jpg');
         }
 
         .card h4 {
@@ -214,14 +144,6 @@
             overflow: hidden;
         }
 
-        .contact-section .contact1 {
-            background-image: url(https://cdn.shopify.com/s/files/1/0697/0775/9932/files/shop_access02_img08.jpg);
-        }
-
-        .contact-section .contact2 {
-            background-image: url('https://cdn.shopify.com/s/files/1/0697/0775/9932/files/shop_access02_img04.jpg');
-        }
-
         .contact-section .card:hover {
             transform: translateY(-10px);
             box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
@@ -272,7 +194,7 @@
                 <div class="carousel-inner">
                     <!-- OUR STORY -->
                     <div class="carousel-item active">
-                        <img src="https://cdn.shopify.com/s/files/1/0697/0775/9932/files/mv01.jpg" class="d-block w-100"
+                        <img src='/assets/images/about/about-2.jpg' class="d-block w-100"
                             alt="Our Story" style="border-radius: 15px;">
                         <div class="carousel-caption d-flex justify-content-center align-items-center d-none d-md-block"
                             style="border-radius: 15px; ">
@@ -289,7 +211,7 @@
                     </div>
                     <!-- Our Mission -->
                     <div class="carousel-item">
-                        <img src="https://cdn.shopify.com/s/files/1/0697/0775/9932/files/mv03.jpg" class="d-block w-100"
+                        <img src='/assets/images/about/about-3.jpg' class="d-block w-100"
                             alt="Our Mission" style="border-radius: 15px;">
                         <div class="carousel-caption d-flex justify-content-center align-items-center d-none d-md-block"
                             style="border-radius: 15px;">
@@ -305,7 +227,7 @@
                     </div>
                     <!-- Our Vision -->
                     <div class="carousel-item">
-                        <img src="https://cdn.shopify.com/s/files/1/0697/0775/9932/files/mv02.jpg" class="d-block w-100"
+                        <img src='/assets/images/about/about-4.jpg' class="d-block w-100"
                             alt="Our Vision" style="border-radius: 15px;">
                         <div class="carousel-caption d-flex justify-content-center align-items-center d-none d-md-block"
                             style="border-radius: 15px;">
@@ -357,7 +279,7 @@
                         <p> Địa chỉ: 279 Trần Đại Nghĩa, Hòa Hải, Ngũ Hành Sơn, Đà Nẵng.
                             Chúng tôi cung cấp mỹ phẩm trang điểm, chăm sóc da, nước hoa, phụ kiện và quà tặng – tất cả đều
                             chính hãng.
-                            Giờ mở cửa: 07:30 – 23:00 hàng ngày.</p>
+                            Giờ mở cửa: 07:30 - 23:00 hàng ngày.</p>
                     </div>
                 </div>
             </div>

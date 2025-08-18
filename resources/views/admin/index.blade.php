@@ -59,7 +59,7 @@
                                         <i class="icon-dollar-sign"></i>
                                     </div>
                                     <div>
-                                        <div class="body-text mb-2">Tổng số tiền đơn hàng đang chờ xử lý</div>
+                                        <div class="body-text mb-2">Tổng tiền đơn hàng đang chờ xử lý</div>
                                         <h4>{{ $dashboarDatas[0]->TotalOrderedAmount }}</h4>
                                     </div>
                                 </div>
@@ -146,7 +146,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap10">
-                                <h4>${{ $TotalAmount }}</h4>
+                                <h4>{{ $TotalAmount }}</h4>
                             </div>
                         </div>
                         <div>
@@ -157,7 +157,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap10">
-                                <h4>${{ $TotalOrderedAmount }}</h4>
+                                <h4>{{ $TotalOrderedAmount }}</h4>
                             </div>
                         </div>
                         <div>
@@ -168,7 +168,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap10">
-                                <h4>${{ $TotalDeliveredAmount }}</h4>
+                                <h4>{{ $TotalDeliveredAmount }}</h4>
                             </div>
                         </div>
                         <div>
@@ -179,7 +179,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap10">
-                                <h4>${{ $TotalCanceledAmount }}</h4>
+                                <h4>{{ $TotalCanceledAmount }}</h4>
                             </div>
                         </div>
                     </div>
@@ -223,9 +223,9 @@
                                             <td class="text-center">{{ $order->id }}</td>
                                             <td class="text-center">{{ $order->name }}</td>
                                             <td class="text-center">{{ $order->phone }}</td>
-                                            <td class="text-center">${{ $order->subtotal }}</td>
-                                            <td class="text-center">${{ $order->tax }}</td>
-                                            <td class="text-center">${{ $order->total }}</td>
+                                            <td class="text-center">{{ $order->subtotal }}</td>
+                                            <td class="text-center">{{ $order->tax }}</td>
+                                            <td class="text-center">{{ $order->total }}</td>
                                             <td class="text-center">
                                                 @if ($order->status == 'delivered')
                                                     <span class="badge bg-success">Đã giao</span>
