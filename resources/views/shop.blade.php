@@ -405,7 +405,7 @@
                                     <div class="product-card__price d-flex">
                                         <span class="money price">
                                             @if ($product->sale_price)
-                                                <s>{{ $product->regular_price }} VNĐ</s> {{ $product->sale_price }} VNĐ
+                                                {{ $product->sale_price }} VNĐ
                                             @else
                                                 {{ $product->regular_price }} VNĐ
                                             @endif

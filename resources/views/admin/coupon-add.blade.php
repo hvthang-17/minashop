@@ -41,8 +41,8 @@
                     <div class="select flex-grow">
                         <select class="" name="type">
                             <option value="">Chọn</option>
-                            <option value="Cố định">Cố định</option>
-                            <option value="Phần trăm">Phần trăm</option>
+                            <option value="fixed">Cố định</option>
+                            <option value="percent">Phần trăm</option>
                         </select>
                     </div>
                 </fieldset>

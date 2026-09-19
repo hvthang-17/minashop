@@ -198,7 +198,6 @@
             object-fit: cover;
             border-radius: 20px;
         }
-
     </style>
     <main>
         {{-- <section class="swiper-container js-swiper-slider swiper-number-pagination slideshow"
@@ -299,6 +298,7 @@
             </div>
         </section>
         <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
+        @include('chat_ai')
         <section class="category-carousel container">
             <h2 class="section-title text-center mb-3 pb-xl-2 mb-xl-4">Bạn có thể thích</h2>
 
@@ -370,7 +370,6 @@
                 </div>
             </div>
         </section>
-
 
         <div class="container mw-1620 bg-white border-radius-10">
             <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
@@ -464,6 +463,7 @@
                                                 <div class="product-card__price d-flex">
                                                     <span class="money price text-secondary">
                                                         @if ($sproduct->sale_price)
+                                                            <s>{{ $sproduct->regular_price }} VNĐ</s>
                                                             {{ $sproduct->sale_price }} VNĐ
                                                         @else
                                                             {{ $sproduct->regular_price }} VNĐ
@@ -764,4 +764,5 @@
             });
         });
     </script>
+
 @endsection

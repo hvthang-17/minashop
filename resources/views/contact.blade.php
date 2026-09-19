@@ -47,7 +47,7 @@
                             <textarea class="form-control form-control_gray" name="comment" placeholder="Tin nhắn của bạn" cols="30" rows="8" required="">{{old('comment')}}</textarea>
                                 @error('comment') <span class="text-danger">{{$message}}</span> @enderror
                         </div>
-                        <div class="my-4">
+                        <div class="my-4 text-center">
                             <button type="submit" class="btn btn-primary">Gửi</button>
                         </div>
                     </form>

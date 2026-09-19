@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Surfsidemedia\Shoppingcart\Facades\Cart;
+use Illuminate\Support\Facades\Log;
 
 class CartController extends Controller
 {
@@ -145,7 +146,7 @@ class CartController extends Controller
         $user_id = Auth::user()->id;
 
         foreach (Cart::instance('cart')->content() as $item) {
-    $product = Product::find($item->id);
+        $product = Product::find($item->id);
 
     if (!$product) {
         return view('order-error', [
@@ -226,7 +227,7 @@ class CartController extends Controller
             if ($product) {
                 $product->quantity = $product->quantity - $item->qty;
                 $product->save();
-    }
+            }
 
         }
 
@@ -236,7 +237,7 @@ class CartController extends Controller
         }
         elseif($request->mode == 'paypal')
         {
-
+            return $this->processVNPayPayment($order);
         }
         elseif($request->mode == 'cod')
         {
@@ -290,4 +291,198 @@ public function setAmountforCheckout()
         }
         return redirect()->route('cart.index');
     }
+
+    private function buildVnpHashData(array $params): string
+{
+    // Sắp xếp theo key tăng dần
+    ksort($params);
+
+    $hashData = [];
+    foreach ($params as $key => $value) {
+        // VNPAY yêu cầu phải urlencode cả key và value
+        $hashData[] = urlencode($key) . "=" . urlencode($value);
+    }
+
+    return implode('&', $hashData);
 }
+
+    private function calcVnpSecureHash(array $params, string $secret): string
+    {
+        $hashData = $this->buildVnpHashData($params);
+        // HMAC SHA512 với secret key
+        return hash_hmac('sha512', $hashData, $secret);
+    }
+    public function processVNPayPayment($order)
+    {
+        $vnp_TmnCode   = config('vnpay.vnp_TmnCode');
+        $vnp_HashSecret = config('vnpay.vnp_HashSecret');
+        $vnp_Url       = config('vnpay.vnp_Url');
+        $vnp_ReturnUrl = config('vnpay.vnp_ReturnUrl');
+
+        Log::info('====== VNPAY DEBUG START ======');
+
+        // Chuẩn hóa số tiền
+        $totalAmount = $order->total;
+        if (is_string($totalAmount)) {
+            $totalAmount = str_replace([',', ' ', 'VNĐ', '₫', '.'], '', $totalAmount);
+        }
+        $totalAmount = floatval($totalAmount);
+        $vnp_Amount  = intval($totalAmount * 100);
+
+        $vnp_TxnRef   = $order->id . '_' . rand(1000, 9999);
+        $vnp_OrderInfo = 'Order#' . $order->id;
+        $vnp_OrderType = 'billpayment';
+        $vnp_Locale    = 'vn';
+        $vnp_IpAddr    = $_SERVER['REMOTE_ADDR'];
+
+        $inputData = [
+            "vnp_Version"   => "2.1.0",
+            "vnp_TmnCode"   => $vnp_TmnCode,
+            "vnp_Amount"    => $vnp_Amount,
+            "vnp_Command"   => "pay",
+            "vnp_CreateDate"=> date('YmdHis'),
+            "vnp_CurrCode"  => "VND",
+            "vnp_IpAddr"    => $vnp_IpAddr,
+            "vnp_Locale"    => $vnp_Locale,
+            "vnp_OrderInfo" => $vnp_OrderInfo,
+            "vnp_OrderType" => $vnp_OrderType,
+            "vnp_ReturnUrl" => $vnp_ReturnUrl,
+            "vnp_TxnRef"    => $vnp_TxnRef,
+        ];
+
+        // Tạo secure hash
+        $vnpSecureHash = $this->calcVnpSecureHash($inputData, $vnp_HashSecret);
+
+        // Build query string đồng bộ
+        $query = $this->buildVnpHashData($inputData);
+        $vnp_Url .= '?' . $query . '&vnp_SecureHash=' . $vnpSecureHash;
+
+        Log::info('8. URL cuối cùng:', ['url' => $vnp_Url]);
+        Log::info('====== VNPAY DEBUG END ======');
+
+        // Lưu transaction
+        try {
+            $transaction = new Transaction();
+            $transaction->user_id = Auth::id();
+            $transaction->order_id = $order->id;
+            $transaction->mode = 'paypal';
+            $transaction->status = "pending";
+            $transaction->save();
+        } catch (\Exception $e) {
+            Log::error('Lỗi lưu transaction: ' . $e->getMessage());
+        }
+
+        return redirect($vnp_Url);
+    }
+    public function vnpayReturn(Request $request)
+{
+    $data = $request->all();
+
+    // Lấy các tham số bắt đầu bằng vnp_
+    $inputData = [];
+    foreach ($data as $key => $value) {
+        if (str_starts_with($key, 'vnp_')) {
+            $inputData[$key] = $value;
+        }
+    }
+
+    // Hash do VNPAY gửi về
+    $receivedHash = $inputData['vnp_SecureHash'] ?? '';
+
+    // Loại bỏ các tham số không tính hash
+    unset($inputData['vnp_SecureHash'], $inputData['vnp_SecureHashType']);
+
+    // Tính hash lại từ dữ liệu
+    $computedHash = $this->calcVnpSecureHash($inputData, config('vnpay.vnp_HashSecret'));
+
+    // Log để debug
+    Log::info('[VNPAY RETURN] inputData=' . json_encode($inputData));
+    Log::info("[VNPAY RETURN] receivedHash={$receivedHash} | computedHash={$computedHash}");
+
+    // Kiểm tra chữ ký & ResponseCode
+    if ($computedHash === $receivedHash && ($request->vnp_ResponseCode ?? '') === '00') {
+        $orderId = explode('_', $inputData['vnp_TxnRef'])[0] ?? null;
+
+        if ($orderId) {
+            $transaction = Transaction::where('order_id', $orderId)->where('mode', 'paypal')->first();
+            if ($transaction) {
+                $transaction->status = 'approved';
+                $transaction->save();
+
+                $order = Order::find($transaction->order_id);
+                if ($order) {
+                    $order->status = 'ordered';
+                    $order->save();
+
+                    if (Auth::check() && Auth::user()->email) {
+                         Mail::to(Auth::user()->email)->send(new OrderConfirmationMail($order));
+                    }
+
+                    Cart::instance('cart')->destroy();
+                    Session::forget(['checkout', 'coupon', 'discounts']);
+                    Session::put('order_id', $order->id);
+
+                    return redirect()->route('cart.order.confirmation', ['order' => $order->id]);
+                }
+            }
+        }
+    }
+
+    Log::error('[VNPAY RETURN] SecureHash invalid hoặc thanh toán thất bại', $data);
+
+    return view('payment.fail', compact('data'));
+}
+
+    public function vnpayIPN(Request $request)
+    {
+        Log::info('VNPAY IPN Received:', $request->all());
+
+        $inputData = [];
+        foreach ($request->all() as $key => $value) {
+            if (substr($key, 0, 4) == "vnp_") {
+                $inputData[$key] = $value;
+            }
+        }
+
+        $vnp_SecureHash = $inputData['vnp_SecureHash'] ?? '';
+        $computedHash   = $this->calcVnpSecureHash($inputData, config('vnpay.vnp_HashSecret'));
+
+        Log::info('[VNPAY IPN] receivedHash=' . $vnp_SecureHash . ' | computedHash=' . $computedHash);
+
+        $returnData = [];
+        if ($computedHash === $vnp_SecureHash) {
+            $orderId = explode('_', $inputData['vnp_TxnRef'])[0];
+            $order = Order::find($orderId);
+
+            if ($order) {
+                if ($inputData['vnp_ResponseCode'] == '00') {
+                    $order->status = 'ordered';
+                    $order->save();
+
+                    $transaction = Transaction::where('order_id', $orderId)->first();
+                    if ($transaction) {
+                        $transaction->status = 'approved';
+                        $transaction->save();
+                    }
+
+                    $returnData['RspCode'] = '00';
+                    $returnData['Message'] = 'Confirm Success';
+                } else {
+                    $returnData['RspCode'] = '00';
+                    $returnData['Message'] = 'Confirm Success';
+                }
+            } else {
+                $returnData['RspCode'] = '01';
+                $returnData['Message'] = 'Order not found';
+            }
+        } else {
+            $returnData['RspCode'] = '97';
+            $returnData['Message'] = 'Invalid signature';
+        }
+
+        return response()->json($returnData);
+    }
+
+}
+
+

@@ -210,7 +210,7 @@
                 <div class="form-check">
                   <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode2" value="paypal">
                   <label class="form-check-label" for="mode2">
-                    Paypal
+                    VNPAY
                   </label>
                 </div>
 

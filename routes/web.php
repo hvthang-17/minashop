@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\UserController;
@@ -36,6 +37,8 @@ Route::post('/wishlist/move-to-cart/{rowId}', [WishlistController::class,'move_t
 Route::get('/checkout', [CartController::class,'checkout'])->name('cart.checkout');
 Route::post('/place-an-order', [CartController::class,'place_an_order'])->name('cart.place.an.order');
 Route::get('/order-confirmation', [CartController::class,'order_confirmation'])->name('cart.order.confirmation');
+Route::get('/payment/vnpay-return', [CartController::class, 'vnpayReturn'])->name('payment.vnpay.return');
+Route::post('/payment/vnpay-ipn', [CartController::class, 'vnpayIPN'])->name('payment.vnpay-ipn');
 
 Route::get('/contact-us', [HomeController::class,'contact'])->name('home.contact');
 Route::post('/contact/store', [HomeController::class,'contact_store'])->name('home.contact.store');
@@ -43,6 +46,8 @@ Route::post('/contact/store', [HomeController::class,'contact_store'])->name('ho
 Route::get('/search', [HomeController::class,'search'])->name('home.search');
 
 Route::get('/about', [HomeController::class,'about'])->name('home.about');
+Route::get('chat/messages', [ChatController::class, 'fetchMessages']);
+Route::post('/chat/send', [ChatController::class, 'sendMessage']);
 
 Route::middleware(['auth'])->group(function(){
     Route::get('/account-dashboard', [UserController::class, 'index'])->name('user.index');

@@ -12,16 +12,16 @@
     <ul>
         <li><strong>Số đơn hàng:</strong> {{$order->id}}</li>
         <li><strong>Ngày:</strong> {{$order->created_at->format('d/m/Y H:i')}}</li>
-        <li><strong>Tổng cộng:</strong> ${{$order->total}}</li>
+        <li><strong>Tổng cộng:</strong> {{$order->total}}</li>
         <li><strong>Phương thức thanh toán:</strong> cod</li>
     </ul>
 
     <h3>Tổng kết đơn hàng:</h3>
     <ul>
-        <li><strong>Tạm tính:</strong> ${{$order->subtotal}}</li>
-        <li><strong>Giảm giá:</strong> ${{$order->discount}}</li>
-        <li><strong>VAT:</strong> ${{$order->tax}}</li>
-        <li><strong>Tổng cộng:</strong> ${{$order->total}}</li>
+        <li><strong>Tạm tính:</strong> {{$order->subtotal}}</li>
+        <li><strong>Giảm giá:</strong> {{$order->discount}}</li>
+        <li><strong>VAT:</strong> {{$order->tax}}</li>
+        <li><strong>Tổng cộng:</strong> {{$order->total}}</li>
     </ul>
 
     <p>Đơn hàng của bạn sẽ sớm được xử lý. Cảm ơn bạn đã tin tưởng mua sắm tại Mina Shop!.</p>

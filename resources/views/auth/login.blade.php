@@ -18,7 +18,7 @@
                 @csrf
               <div class="form-floating mb-3">
                 <input class="form-control form-control_gray @error('email') is-invalid @enderror" name="email" value="{{old('email')}}" autocomplete="email" autofocus="">
-                <label for="email">Địa chỉ Email *</label>
+                <label for="email">Địa chỉ Email </label>
                 @error('email')
                     <span class="invalid-feedback" role="alert">
                         <strong>{{ $message }}</strong>
@@ -30,7 +30,7 @@
 
               <div class="form-floating mb-3">
                 <input id="password" type="password" class="form-control form-control_gray @error('password') is-invalid @enderror" name="password" autocomplete="current-password">
-                <label for="customerPasswodInput">Mật khẩu *</label>
+                <label for="customerPasswodInput">Mật khẩu </label>
                 @error('password')
                     <span class="invalid-feedback" role="alert">
                         <strong>{{ $message }}</strong>
@@ -41,8 +41,10 @@
               <button class="btn btn-primary w-100 text-uppercase" type="submit">Đăng nhập</button>
 
               <div class="customer-option mt-4 text-center">
-                <span class="text-secondary">Chưa có tài khoản?</span>
+                    <span class="text-secondary">Chưa có tài khoản?</span>
                 <a href="{{route('register')}}" class="btn-text js-show-register">Tạo tài khoản</a>
+                <span><br></span>
+                <a href="{{route('password.request')}}" class="btn-text js-show-register">Quên mật khẩu</a>
               </div>
             </form>
           </div>

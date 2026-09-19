@@ -6050,7 +6050,7 @@ progress {
  *
  * bootstrap-slider is released under the MIT License
  * Copyright (c) 2019 Kyle Kemp, Rohit Kalkur, and contributors
- * 
+ *
  * Permission is hereby granted, free of charge, to any person
  * obtaining a copy of this software and associated documentation
  * files (the "Software"), to deal in the Software without
@@ -6059,10 +6059,10 @@ progress {
  * copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following
  * conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be
  * included in all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
  * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
  * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
@@ -15539,3 +15539,120 @@ body.coming-soon-page {
     display: none; }
   .btn-video-player.playing svg.btn-pause {
     display: block; }
+
+    /* Chat */
+
+#chat-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 3%;
+    z-index: 9999;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+#chat-toggle {
+    background: #f06292;
+    color: white;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(233, 30, 99, 0.4);
+    transition: background 0.3s ease;
+}
+#chat-toggle:hover {
+    background: #d81b60; /* hồng đậm khi hover */
+}
+
+#chat-box {
+    width: 300px;
+    height: 400px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid #f8bbd0; /* viền hồng nhạt */
+}
+
+.hidden {
+    display: none !important;
+}
+
+#chat-header {
+    background: #e91e63;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#chat-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: #fdfdfd;
+    display: flex;
+    flex-direction: column;
+}
+
+.bot-msg {
+    background: #fde2e4; /* hồng phấn */
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    max-width: 80%;
+    align-self: flex-start;
+    font-size: 14px;
+}
+
+.user-msg {
+    background: #e0bbf4; /* tím nhạt */
+    color: #3a2a4d;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    max-width: 80%;
+    align-self: flex-end;
+    font-size: 14px;
+}
+
+.bot-msg,
+.user-msg {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+#chat-input {
+    display: flex;
+    border-top: 1px solid #f8bbd0;
+}
+
+#message-input {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+#send-btn {
+    background: #e91e63;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+#send-btn:hover {
+    background: #d81b60;
+}

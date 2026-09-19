@@ -105,7 +105,7 @@
                                                 target="_blank" class="body-title-2">{{ $item->product->name }}</a>
                                         </div>
                                     </td>
-                                    <td class="text-center">${{ $item->price }}</td>
+                                    <td class="text-center">{{ $item->price }}</td>
                                     <td class="text-center">{{ $item->quantity }}</td>
                                     <td class="text-center">{{ $item->product->SKU }}</td>
                                     <td class="text-center">{{ $item->product->category->name }}</td>
@@ -154,15 +154,15 @@
                     <tbody>
                         <tr>
                             <th>Giá trị đơn hàng</th>
-                            <td>${{ $order->subtotal }}</td>
+                            <td>{{ $order->subtotal }}</td>
                             <th>Thuế</th>
-                            <td>${{ $order->tax }}</td>
+                            <td>{{ $order->tax }}</td>
                             <th>Giảm giá</th>
-                            <td>${{ $order->discount }}</td>
+                            <td>{{ $order->discount }}</td>
                         </tr>
                         <tr>
                             <th>Tổng cộng</th>
-                            <td>${{ $order->total }}</td>
+                            <td>{{ $order->total }}</td>
                             <th>Phương thức thanh toán</th>
                             <td>{{ $transaction->mode }}</td>
                             <th>Tình trạng</th>

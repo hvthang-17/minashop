@@ -71,7 +71,7 @@ class UserController extends Controller
 
         $toEmail = $validated['email'];
         $subject = 'Thư cảm ơn đánh giá sản phẩm';
-        $message = 'Đây là email tự động gửi từ Laravel qua Gmail.';
+        $message = 'Đây là email tự động gửi qua Gmail.';
 
         EmailService::sendEmail($toEmail, $subject, $message);
 
