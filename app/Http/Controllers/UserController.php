@@ -43,7 +43,10 @@ class UserController extends Controller
 
     public function order_cancel(Request $request)
     {
-        $order = Order::find($request->order_id);
+        $order = Order::where('user_id', Auth::id())->where('status', 'ordered')->findOrFail($request->order_id);
+        if ($order->transaction?->mode === 'vnpay') {
+            return back()->with('status', 'Vui lòng liên hệ cửa hàng để kiểm tra giao dịch VNPay trước khi hủy.');
+        }
         $order->status = "canceled";
         $order->canceled_date = Carbon::now();
         $order->save();

@@ -42,7 +42,6 @@
 * **Thanh toán đa dạng (Multi-Payment Gateways)**:
   * Thanh toán khi nhận hàng (COD).
   * Thanh toán qua cổng **VNPay** (kèm xử lý IPN và Return URL).
-  * Thanh toán quốc tế qua **PayPal Checkout SDK**.
 * **Quản lý tài khoản & Đơn hàng**:
   * Theo dõi lịch sử mua hàng và chi tiết từng đơn hàng.
   * Cập nhật trạng thái đơn hàng (Chờ xử lý, Đang giao, Đã giao, Đã hủy).
@@ -155,7 +154,7 @@
 
 ---
 
-## ⚙️ Cấu Hình Biến Môi Trường (Key Environment Variables)
+## ⚙️ Cấu Hình Biến Môi Trường
 
 Dưới đây là các biến môi trường quan trọng cần cấu hình bổ sung trong tệp `.env`:
 
@@ -167,9 +166,10 @@ Dưới đây là các biến môi trường quan trọng cần cấu hình bổ
 GOOGLE_GEMINI_API_KEY=your_gemini_api_key_here
 
 # Cấu hình Thanh toán VNPay
-VNP_TMR_CODE=your_vnpay_tmn_code
+VNP_TMN_CODE=your_vnpay_tmn_code
 VNP_HASH_SECRET=your_vnpay_hash_secret
 VNP_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+VNP_RETURN_URL="${APP_URL}/payment/vnpay-return"
 
 # Cấu hình Thanh toán PayPal
 PAYPAL_CLIENT_ID=your_paypal_client_id
@@ -209,3 +209,13 @@ laravel11ecommerce/
     └── assets/                        # Tài nguyên tĩnh (CSS, JS, Images, Logo)
 ```
 
+
+## Triển khai VNPay 2.1.0
+
+1. Cấu hình các biến VNP trong .env bằng thông tin đúng môi trường. Đặt APP_URL và VNP_RETURN_URL cùng tên miền với trang thanh toán để duy trì phiên đăng nhập. Nếu khóa từng được lưu trong mã nguồn, hãy đổi khóa trước khi triển khai.
+2. Sao lưu dữ liệu, chạy `php artisan config:clear` và `php artisan migrate --path=database/migrations/2026_12_18_000001_add_vnpay_to_transactions.php` trên hệ thống đã có bảng transactions. Với cơ sở dữ liệu mới, chạy `php artisan migrate`.
+3. Đăng ký IPN với VNPay tại `https://<ten-mien-cong-khai>/payment/vnpay-ipn` (GET). VNPay cần truy cập được địa chỉ này qua Internet. Trình duyệt quay về `/payment/vnpay-return` chỉ để hiển thị kết quả.
+4. Thử thanh toán trên sandbox. Kiểm tra mã tham chiếu, số tiền và trạng thái trong chi tiết đơn. Khi IPN thành công, giao dịch chuyển sang approved. Khi IPN báo thất bại, đơn bị hủy và tồn kho được hoàn lại một lần.
+5. Liên kết thanh toán có hạn 15 phút. Nếu không nhận IPN, đơn vẫn giữ hàng. Đối soát theo vnp_ref trên cổng quản trị VNPay, kiểm tra kết nối và yêu cầu gửi lại IPN trước khi xử lý đơn. Giao dịch cũ lưu dưới tên paypal không có mã tham chiếu mới và cần đối soát riêng. Hoàn tiền qua VNPay cần xử lý riêng.
+
+Chạy kiểm thử với PHP có pdo_sqlite bằng `php vendor/phpunit/phpunit/phpunit tests/Feature/VnPayTest.php`. Xem [tài liệu ký dữ liệu và IPN của VNPay](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html).

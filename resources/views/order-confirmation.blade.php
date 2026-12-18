@@ -54,7 +54,7 @@
           </div>
           <div class="order-info__item">
             <label>Phương Thức Thanh Toán</label>
-            <span>{{$order->transaction->mode}}</span>
+            <span>{{ strtoupper($order->transaction->mode) }}</span>
           </div>
         </div>
         <div class="checkout__totals-wrapper">

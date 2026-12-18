@@ -249,12 +249,21 @@
                                     <th>Tổng cộng</th>
                                     <td>{{ $order->total }} VNĐ</td>
                                     <th>Phương thức thanh toán</th>
-                                    <td>{{ $transaction->mode }}</td>
+                                    <td>{{ strtoupper($transaction->mode) }}
+                                @if ($transaction->mode === 'vnpay')
+                                    <br><small>Mã tham chiếu {{ $transaction->vnp_ref }}</small>
+                                    @if ($transaction->vnp_transaction_no)
+                                        <br><small>Mã giao dịch {{ $transaction->vnp_transaction_no }}</small>
+                                    @endif
+                                    @if ($transaction->status === 'pending' && now()->gt($transaction->vnp_expires_at))
+                                        <br><small>Hết hạn thanh toán, chờ đối soát</small>
+                                    @endif
+                                @endif</td>
                                     <th>Tình trạng</th>
                                     <td>
                                         @if ($transaction->status == 'approved')
                                             <span class="badge bg-success">Đã duyệt</span>
-                                        @elseif($transaction->status == 'declinded')
+                                        @elseif($transaction->status == 'declined')
                                             <span class="badge bg-danger">Bị từ chối</span>
                                         @elseif($transaction->status == 'refunded')
                                             <span class="badge bg-secondary">Đã hoàn tiền</span>
@@ -267,7 +276,7 @@
                         </table>
                     </div>
 
-                    @if ($order->status == 'ordered')
+                    @if ($order->status == 'ordered' && $transaction?->mode !== 'vnpay')
                         <div class="wg-box mt-5 text-right">
                             <form action="{{ route('user.order.cancel') }}" method="POST">
                                 @csrf

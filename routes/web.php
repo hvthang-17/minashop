@@ -35,10 +35,10 @@ Route::delete('/wishlist/clear', [WishlistController::class, 'empty_wishlist'])-
 Route::post('/wishlist/move-to-cart/{rowId}', [WishlistController::class,'move_to_cart'])->name('wishlist.move.to.cart');
 
 Route::get('/checkout', [CartController::class,'checkout'])->name('cart.checkout');
-Route::post('/place-an-order', [CartController::class,'place_an_order'])->name('cart.place.an.order');
-Route::get('/order-confirmation', [CartController::class,'order_confirmation'])->name('cart.order.confirmation');
+Route::post('/place-an-order', [CartController::class,'place_an_order'])->middleware('auth')->name('cart.place.an.order');
+Route::get('/order-confirmation', [CartController::class,'order_confirmation'])->middleware('auth')->name('cart.order.confirmation');
 Route::get('/payment/vnpay-return', [CartController::class, 'vnpayReturn'])->name('payment.vnpay.return');
-Route::post('/payment/vnpay-ipn', [CartController::class, 'vnpayIPN'])->name('payment.vnpay-ipn');
+Route::get('/payment/vnpay-ipn', [CartController::class, 'vnpayIPN'])->name('payment.vnpay-ipn');
 
 Route::get('/contact-us', [HomeController::class,'contact'])->name('home.contact');
 Route::post('/contact/store', [HomeController::class,'contact_store'])->name('home.contact.store');

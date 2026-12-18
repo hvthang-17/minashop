@@ -200,22 +200,17 @@
                 @endif
               </div>
               <div class="checkout__payment-methods">
-                <div class="form-check">
-                  <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode1" value="cart">
-                  <label class="form-check-label" for="mode1">
-                    Thẻ ghi nợ hoặc Thẻ tín dụng
-                  </label>
-                </div>
+                @error("mode") <div class="alert alert-danger">{{ $message }}</div> @enderror
 
                 <div class="form-check">
-                  <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode2" value="paypal">
+                  <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode2" value="vnpay" required>
                   <label class="form-check-label" for="mode2">
                     VNPAY
                   </label>
                 </div>
 
                 <div class="form-check">
-                  <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode3" value="cod">
+                  <input class="form-check-input form-check-input_fill" type="radio" name="mode" id="mode3" value="cod" checked>
                   <label class="form-check-label" for="mode3">
                     Thanh toán khi nhận hàng
                   </label>

@@ -515,6 +515,9 @@ class AdminController extends Controller
     public function update_order_status(Request $request)
     {
         $order = Order::find($request->order_id);
+        if ($order->transaction?->mode === 'vnpay' && ($order->transaction->status !== 'approved' || $request->order_status === 'canceled')) {
+            return back()->with('status', 'Cần xác nhận thanh toán hoặc đối soát hoàn tiền VNPay trước khi thay đổi trạng thái.');
+        }
         $order->status = $request->order_status;
 
         if ($request->order_status == 'delivered') {
