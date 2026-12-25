@@ -19,7 +19,7 @@
                                     <div class="swiper-slide product-single__image-item">
                                         <img loading="lazy" class="h-auto"
                                             src="{{ asset('uploads/products') }}/{{ $product->image }}" width="674"
-                                            height="674" alt="" />
+                                            height="674" alt="{{ $product->name }}" />
                                         <a data-fancybox="gallery"
                                             href="{{ asset('uploads/products') }}/{{ $product->image }}"
                                             data-bs-toggle="tooltip" data-bs-placement="left" title="Zoom">
@@ -34,7 +34,7 @@
                                         <div class="swiper-slide product-single__image-item">
                                             <img loading="lazy" class="h-auto"
                                                 src="{{ asset('uploads/products') }}/{{ $gimg }}" width="674"
-                                                height="674" alt="" />
+                                                height="674" alt="{{ $product->name }}" />
                                             <a data-fancybox="gallery"
                                                 href="{{ asset('uploads/products') }}/{{ $gimg }}"
                                                 data-bs-toggle="tooltip" data-bs-placement="left" title="Zoom">
@@ -119,17 +119,20 @@
                     <div class="product-single__short-desc">
                         <p>{{ $product->short_description }}</p>
                     </div>
-                    @if (Cart::instance('cart')->content()->where('id', $product->id)->count() > 0)
+                    @include('product-options')
+                    @if ($product->isExpired() || !$product->quantity || $product->stock_status !== 'Có hàng')
+                        <p role="status">{{ $product->isExpired() ? 'Sản phẩm đã hết hạn sử dụng' : 'Hết hàng' }}</p>
+                    @elseif (Cart::instance('cart')->content()->where('id', $product->id)->count() > 0)
                         <a href="{{ route('cart.index') }}" class="btn btn-warning mb-3">Đến giỏ hàng</a>
                     @else
                         <form name="addtocart-form" method="post" action="{{ route('cart.add') }}">
                             @csrf
                             <div class="product-single__addtocart">
                                 <div class="qty-control position-relative">
-                                    <input type="number" name="quantity" value="1" min="1"
+                                    <input type="number" aria-label="Số lượng" name="quantity" value="1" min="1"
                                         class="qty-control__number text-center">
-                                    <div class="qty-control__reduce">-</div>
-                                    <div class="qty-control__increase">+</div>
+                                    <button type="button" aria-label="Giảm số lượng" class="qty-control__reduce">-</button>
+                                    <button type="button" aria-label="Tăng số lượng" class="qty-control__increase">+</button>
                                 </div>
                                 <input type="hidden" name="id" value="{{ $product->id }}">
                                 <input type="hidden" name="name" value="{{ $product->name }}">

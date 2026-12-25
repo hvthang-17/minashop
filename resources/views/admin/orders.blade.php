@@ -62,16 +62,10 @@
                                     <td class="text-center">{{$order->tax}}</td>
                                     <td class="text-center">{{$order->total}}</td>
                                     <td class="text-center">
-                                        @if ($order->status == 'delivered')
-                                            <span class="badge bg-success">Đã giao</span>
-                                        @elseif($order->status == 'canceled')
-                                            <span class="badge bg-danger">Đã hủy</span>
-                                        @else
-                                            <span class="badge bg-warning">Đã đặt</span>
-                                        @endif
+                                        <span class="badge {{ match ($order->status) { 'delivered' => 'bg-success', 'canceled', 'returned' => 'bg-danger', default => 'bg-warning' } }}">{{ \App\Models\Order::LABELS[$order->status] ?? $order->status }}</span>
                                     </td>
                                     <td class="text-center">{{$order->created_at}}</td>
-                                    <td class="text-center">{{$order->orderItems->count()}}</td>
+                                    <td class="text-center">{{$order->order_items_count}}</td>
                                     <td class="text-center">{{$order->delivered_date}}</td>
                                     <td class="text-center">
                                         <a href="{{route('admin.order.details',['order_id'=>$order->id])}}">

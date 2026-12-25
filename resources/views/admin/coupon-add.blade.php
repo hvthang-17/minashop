@@ -66,6 +66,13 @@
                 </fieldset>
                 @error('expiry_date')<span class="alert alert-danger fs-5"><strong>{{ $message }}</strong></span>@enderror
 
+                @foreach (['usage_limit' => 'Tổng lượt sử dụng', 'per_user_limit' => 'Lượt dùng mỗi khách'] as $field => $label)
+                    <fieldset class="name">
+                        <div class="body-title">{{ $label }}</div>
+                        <input type="number" min="1" name="{{ $field }}" value="{{ old($field, $coupon->{$field} ?? null) }}" placeholder="Không giới hạn">
+                    </fieldset>
+                    @error($field)<span class="alert alert-danger fs-5">{{ $message }}</span>@enderror
+                @endforeach
                 <div class="bot">
                     <div></div>
                     <button class="tf-button w208" type="submit">Thêm</button>

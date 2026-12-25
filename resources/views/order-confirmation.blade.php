@@ -71,10 +71,10 @@
                 @foreach ($order->orderItems as $item)
                 <tr>
                     <td>
-                      {{$item->product->name}} x {{$item->quantity}}
+                      {{$item->product_snapshot['name'] ?? $item->product->name}} x {{$item->quantity}}
                     </td>
                     <td class="text-right">
-                      {{$item->price}} VNĐ
+                      {{ $item->price * $item->quantity }} VNĐ
                     </td>
                   </tr>
                 @endforeach
@@ -85,7 +85,7 @@
               <tbody>
                 <tr>
                   <th>TẠM TÍNH</th>
-                  <td class="text-right">{{$order->subtotal}} VNĐ</td>
+                  <td class="text-right">{{ $order->subtotal + $order->discount }} VNĐ</td>
                 </tr>
                 <tr>
                     <th>GIẢM GIÁ</th>
@@ -93,7 +93,7 @@
                   </tr>
                 <tr>
                   <th>VẬN CHUYỂN</th>
-                  <td class="text-right">Miễn phí vận chuyển</td>
+                  <td class="text-right">{{ $order->shipping_fee > 0 ? number_format($order->shipping_fee).' VNĐ' : 'Miễn phí vận chuyển' }}</td>
                 </tr>
                 <tr>
                   <th>VAT</th>

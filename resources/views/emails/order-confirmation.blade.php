@@ -13,13 +13,14 @@
         <li><strong>Số đơn hàng:</strong> {{$order->id}}</li>
         <li><strong>Ngày:</strong> {{$order->created_at->format('d/m/Y H:i')}}</li>
         <li><strong>Tổng cộng:</strong> {{$order->total}}</li>
-        <li><strong>Phương thức thanh toán:</strong> cod</li>
+        <li><strong>Phương thức thanh toán:</strong> {{ strtoupper($order->transaction->mode) }}</li>
     </ul>
 
     <h3>Tổng kết đơn hàng:</h3>
     <ul>
-        <li><strong>Tạm tính:</strong> {{$order->subtotal}}</li>
+        <li><strong>Tạm tính:</strong> {{ $order->subtotal + $order->discount }}</li>
         <li><strong>Giảm giá:</strong> {{$order->discount}}</li>
+        <li><strong>Vận chuyển</strong> {{ $order->shipping_fee }}</li>
         <li><strong>VAT:</strong> {{$order->tax}}</li>
         <li><strong>Tổng cộng:</strong> {{$order->total}}</li>
     </ul>

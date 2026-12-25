@@ -9,9 +9,11 @@ class OrderItem extends Model
 {
     use HasFactory;
 
+    protected $casts = ['product_snapshot' => 'array'];
+
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function order()

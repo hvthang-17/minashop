@@ -2,33 +2,50 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class ProductRequest extends FormRequest
+class ProductRequest extends CatalogRequest
 {
-
-    public function authorize(): bool
+    protected function prepareForValidation(): void
     {
-        return true;
+        parent::prepareForValidation();
+        if (! $this->filled('variant_label') && ! $this->filled('lot_number')) {
+            return;
+        }
+        $values = $this->only('name', 'variant_label', 'lot_number');
+        if (array_filter($values, fn ($value) => ! is_null($value) && ! is_string($value))) {
+            return;
+        }
+
+        $existing = $this->isMethod('put') ? \App\Models\Product::find($this->integer('id')) : null;
+        $slug = $existing && $existing->name === $this->input('name') ? $existing->slug : \Illuminate\Support\Str::slug(implode('-', $values));
+        $this->merge(['slug' => $slug]);
     }
 
     public function rules(): array
     {
-        $productId = $this->route('id');
-        return [
-            'name' => 'required|string|max:255',
-            'slug' => 'required|unique:products,slug,' . $productId . '|string|max:255',
+        $base = $this->catalogRules('products');
+
+        return $base + [
+            'variant_group' => 'nullable|required_with:variant_label|string|max:80',
+            'variant_label' => 'nullable|required_with:variant_group|string|max:100',
+            'lot_number' => 'nullable|string|max:80',
+            'expires_on' => 'nullable|date_format:Y-m-d|after:1000-01-01',
+            'origin' => 'nullable|string|max:100',
+            'skin_type' => 'nullable|string|max:150',
+            'ingredients' => 'nullable|string|max:5000',
             'short_description' => 'required|string|max:255',
-            'description' => 'required|string',
-            'regular_price' => 'required|numeric',
-            'sale_price' => 'required|numeric|lte:regular_price',
-            'SKU' => 'required|string|max:255',
-            'stock_status' => 'required|string|max:255',
+            'description' => 'required|string|max:16000',
+            'regular_price' => 'required|numeric|decimal:0,2|gt:0|max:9999999999999.99',
+            'sale_price' => 'nullable|numeric|decimal:0,2|gt:0|lte:regular_price',
+            'SKU' => ['required', 'string', 'max:255', Rule::unique('products', 'SKU')->ignore($this->isMethod('put') ? $this->integer('id') : null)],
+            'stock_status' => 'required|string|in:Có hàng,Hết hàng',
             'featured' => 'required|boolean',
-            'quantity' => 'required|numeric|min:0',
-            'image' => 'nullable|mimes:png,jpg,jpeg,webp|max:2048',
-            'category_id' => 'required|exists:categories,id',
-            'brand_id' => 'required|exists:brands,id',
+            'quantity' => 'required|integer|between:0,4294967295',
+            'category_id' => ['bail', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'brand_id' => ['bail', 'required', 'integer', Rule::exists('brands', 'id')->withoutTrashed()],
+            'images' => 'nullable|array|max:8',
+            'images.*' => $base['image'],
         ];
     }
 

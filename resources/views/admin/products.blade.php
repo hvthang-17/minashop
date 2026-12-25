@@ -64,7 +64,8 @@
                                     <img src="{{asset('uploads/products/thumbnails')}}/{{$product->image}}" alt="{{$product->name}}" class="image">
                                 </div>
                                 <div class="name">
-                                    <a href="#" class="body-title-2">{{$product->name}}</a>
+                                    <a href="{{ route('admin.product.edit',$product) }}" class="body-title-2">{{ $product->displayName() }}</a>
+                                    @if($product->expires_on)<p class="text-tiny {{ $product->isExpired() ? 'text-danger' : '' }}">{{ $product->isExpired() ? 'Đã hết hạn' : 'Hạn dùng' }} · {{ $product->expires_on }}</p>@endif
                                     <div class="text-tiny mt-3">{{$product->slug}}</div>
                                 </div>
                             </td>

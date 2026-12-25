@@ -39,7 +39,8 @@ return [
     |
     */
 
-    'debug' => (bool) env('APP_DEBUG', false),
+    'debug' => in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+        && filter_var(env('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN),
 
     /*
     |--------------------------------------------------------------------------

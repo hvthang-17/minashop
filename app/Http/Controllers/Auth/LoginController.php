@@ -20,6 +20,7 @@ class LoginController extends Controller
         $info = $request->only('email', 'password');
 
         if (Auth::attempt($info)) {
+            $request->session()->regenerate();
 
             return redirect()->intended($this->redirectTo);
         }
@@ -30,6 +31,7 @@ class LoginController extends Controller
     }
     public function __construct()
     {
+        $this->middleware('throttle:10,1')->only('login');
         $this->middleware('guest')->except('logout');
         $this->middleware('auth')->only('logout');
     }

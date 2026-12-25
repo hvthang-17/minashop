@@ -3,6 +3,7 @@
     <div class="main-content-inner">
 
         <div class="main-content-wrap">
+            @include('admin.operations')
             <div class="tf-section-2 mb-30">
                 <div class="flex gap20 flex-wrap-mobile">
                     <div class="w-half">
@@ -29,7 +30,7 @@
                                         <i class="icon-dollar-sign"></i>
                                     </div>
                                     <div>
-                                        <div class="body-text mb-2">Tổng số tiền</div>
+                                        <div class="body-text mb-2">Tổng giá trị đơn</div>
                                         <h4>{{ $dashboarDatas[0]->TotalAmount }}</h4>
                                     </div>
                                 </div>
@@ -135,7 +136,7 @@
 
                 <div class="wg-box">
                     <div class="flex items-center justify-between">
-                        <h5>Doanh thu hàng tháng</h5>
+                        <h5>Giá trị đơn hàng theo tháng</h5>
                     </div>
                     <div class="flex flex-wrap gap40">
                         <div>
@@ -227,16 +228,10 @@
                                             <td class="text-center">{{ $order->tax }}</td>
                                             <td class="text-center">{{ $order->total }}</td>
                                             <td class="text-center">
-                                                @if ($order->status == 'delivered')
-                                                    <span class="badge bg-success">Đã giao</span>
-                                                @elseif($order->status == 'canceled')
-                                                    <span class="badge bg-danger">Đã hủy</span>
-                                                @else
-                                                    <span class="badge bg-warning">Đang chờ</span>
-                                                @endif
+                                                <span class="badge {{ match ($order->status) { 'delivered' => 'bg-success', 'canceled', 'returned' => 'bg-danger', default => 'bg-warning' } }}">{{ \App\Models\Order::LABELS[$order->status] ?? $order->status }}</span>
                                             </td>
                                             <td class="text-center">{{ $order->created_at }}</td>
-                                            <td class="text-center">{{ $order->orderItems->count() }}</td>
+                                            <td class="text-center">{{ $order->order_items_count }}</td>
                                             <td class="text-center">{{ $order->delivered_date }}</td>
                                             <td class="text-center">
                                                 <a href="{{route('admin.order.details',['order_id'=>$order->id])}}">

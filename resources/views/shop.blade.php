@@ -112,7 +112,7 @@
                                                     @if (in_array($category->id, explode(',', $f_categories))) checked="checked" @endif>
                                                 {{ $category->name }}
                                             </sapn>
-                                            <span class="text-right float-end">{{ $category->products->count() }}</span>
+                                            <span class="text-right float-end">{{ $category->products_count }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -150,7 +150,7 @@
                                                 {{ $brand->name }}
                                             </span>
                                             <span class="text-right float-end">
-                                                {{ $brand->products->count() }}
+                                                {{ $brand->products_count }}
                                             </span>
                                         </li>
                                     @endforeach
@@ -180,7 +180,7 @@
                         <div id="accordion-filter-price" class="accordion-collapse collapse show border-0"
                             aria-labelledby="accordion-heading-price" data-bs-parent="#price-filters">
                             <input class="price-range-slider" type="text" name="price_range" value=""
-                                data-slider-min="100000" data-slider-max="1000000" data-slider-step="5"
+                                data-slider-min="{{ $sliderMin }}" data-slider-max="{{ $sliderMax }}" data-slider-step="5"
                                 data-slider-value="[{{ $min_price }},{{ $max_price }}]" data-currency="" />
                             <div class="price-range__info d-flex align-items-center mt-2">
                                 <div class="me-auto">
@@ -398,9 +398,9 @@
                                 </div>
 
                                 <div class="pc__info position-relative">
-                                    <p class="pc__category">{{ $product->category->name }}</p>
+                                    <p class="pc__category">{{ $product->category?->name }}</p>
                                     <h6 class="pc__title"><a
-                                            href="{{ route('shop.product.details', ['product_slug' => $product->slug]) }}">{{ $product->name }}</a>
+                                            href="{{ route('shop.product.details', ['product_slug' => $product->slug]) }}">{{ $product->displayName() }}</a>
                                     </h6>
                                     <div class="product-card__price d-flex">
                                         <span class="money price">
@@ -418,7 +418,7 @@
                                             </span>
                                         </div>
                                         <span
-                                            class="reviews-note text-lowercase text-secondary ms-1">{{ $product->comments->count() }}
+                                            class="reviews-note text-lowercase text-secondary ms-1">{{ $product->comments_count }}
                                             đánh giá</span>
                                     </div>
 
@@ -464,7 +464,7 @@
 
                 <div class="divider"></div>
                 <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">
-                    {{ $products->withQueryString()->links('pagination::bootstrap-5') }}
+                    {{ $products->links('pagination::bootstrap-5') }}
                 </div>
             </div>
 
@@ -472,13 +472,13 @@
     </main>
 
     <form action="{{ route('shop.index') }}" method="GET" id="frmfilter">
-        <input type="hidden" name="page" value="{{ $products->currentPage() }}">
+        <input type="hidden" name="page" value="1">
         <input type="hidden" name='size' id="size" value="{{ $size }}">
         <input type="hidden" name="order" id="order" value="{{ $order }}">
-        <input type="hidden" name="brands" id="hdnBrands">
-        <input type="hidden" name="categories" id="hdnCategories">
-        <input type="hidden" name="min" id="hdnMinPrice" value="{{ $min_price }}">
-        <input type="hidden" name="max" id="hdnMaxPrice" value="{{ $max_price }}">
+        <input type="hidden" name="brands" id="hdnBrands" value="{{ $f_brands }}">
+        <input type="hidden" name="categories" id="hdnCategories" value="{{ $f_categories }}">
+        <input type="hidden" name="min" id="hdnMinPrice" value="{{ request()->query('min') }}">
+        <input type="hidden" name="max" id="hdnMaxPrice" value="{{ request()->query('max') }}">
     </form>
 @endsection
 

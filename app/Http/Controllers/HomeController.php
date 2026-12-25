@@ -3,24 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
-use App\Models\Category;
+use App\Http\Requests\SearchRequest;
 use App\Models\Contact;
 use App\Models\Product;
-use App\Models\Slide;
-use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(\App\Services\CatalogData $catalog)
     {
-        $slides = Slide::where('status', 1)->get()->take(3);
-        $categories = Category::orderBy('name')->get();
-        $sproducts = Product::whereNotNull('sale_price')->where('sale_price','<>','')->inRandomOrder()->get()->take(8);
-        $fproducts = Product::where('featured',1)->get()->take(8);
-        $topRatedProducts = Product::with('comments')
-            ->get()
-            ->sortByDesc(fn($product) => $product->averageRating())
-            ->take(8);
+        $slides = $catalog->slides();
+        $categories = $catalog->categories();
+        $sproducts = Product::inDate()->where('sale_price', '>', 0)->inRandomOrder()->limit(8)->get();
+        $fproducts = Product::inDate()->where('featured', 1)->limit(8)->get();
+        $topRatedProducts = Product::inDate()->withAvg('comments', 'rating')->orderByDesc('comments_avg_rating')->orderBy('id')->limit(8)->get();
+
         return view('index', compact('slides', 'categories', 'sproducts', 'fproducts', 'topRatedProducts'));
     }
 
@@ -31,7 +27,7 @@ class HomeController extends Controller
 
     public function contact_store(ContactRequest $request)
     {
-        $contact = new Contact();
+        $contact = new Contact;
         $contact->name = $request->name;
         $contact->email = $request->email;
         $contact->phone = $request->phone;
@@ -41,11 +37,26 @@ class HomeController extends Controller
         return redirect()->back()->with('success', 'Tin nhắn của bạn đã được gửi thành công!');
     }
 
-    public function search(Request $request)
+    public function search(SearchRequest $request)
     {
-        $query = $request->input('query');
-        $results = Product::where('name','LIKE',"%{$query}%")->get()->take(8);
+        $query = $request->validated()['query'];
+        $results = Product::inDate()->where('name', 'LIKE', "%{$query}%")->limit(8)->get(['id', 'name', 'slug', 'image']);
+
         return response()->json($results);
+    }
+
+    public function sitemap()
+    {
+        return response()->stream(function () {
+            echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            foreach (['home.index', 'shop.index', 'home.about', 'home.contact'] as $page) {
+                echo '<url><loc>'.e(route($page)).'</loc></url>';
+            }
+            foreach (Product::inDate()->select('id', 'slug')->lazyById(500) as $product) {
+                echo '<url><loc>'.e(route('shop.product.details', $product->slug)).'</loc></url>';
+            }
+            echo '</urlset>';
+        }, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function about()

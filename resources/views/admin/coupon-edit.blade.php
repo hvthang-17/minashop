@@ -43,8 +43,8 @@
                     <div class="select flex-grow">
                         <select class="" name="type">
                             <option value="">Chọn</option>
-                            <option value="Cố định" {{ $coupon->type == 'Cố định' ? 'selected' : ''}}>Cố định</option>
-                            <option value="Phần trăm" {{ $coupon->type == 'Phần trăm' ? 'selected' : ''}}>Phần trăm</option>
+                            <option value="fixed" {{ $coupon->type == 'fixed' ? 'selected' : ''}}>Cố định</option>
+                            <option value="percent" {{ $coupon->type == 'percent' ? 'selected' : ''}}>Phần trăm</option>
                         </select>
                     </div>
                 </fieldset>
@@ -68,6 +68,13 @@
                 </fieldset>
                 @error('expiry_date')<span class="alert alert-danger fs-5"><strong>{{ $message }}</strong></span>@enderror
 
+                @foreach (['usage_limit' => 'Tổng lượt sử dụng', 'per_user_limit' => 'Lượt dùng mỗi khách'] as $field => $label)
+                    <fieldset class="name">
+                        <div class="body-title">{{ $label }}</div>
+                        <input type="number" min="1" name="{{ $field }}" value="{{ old($field, $coupon->{$field} ?? null) }}" placeholder="Không giới hạn">
+                    </fieldset>
+                    @error($field)<span class="alert alert-danger fs-5">{{ $message }}</span>@enderror
+                @endforeach
                 <div class="bot">
                     <div></div>
                     <button class="tf-button w208" type="submit">Cập nhật</button>

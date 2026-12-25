@@ -6,22 +6,21 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SlideRequest extends FormRequest
 {
-
     public function authorize(): bool
     {
         return true;
     }
 
-
     public function rules(): array
     {
         return [
-            'tagline' => 'required',
-            'title' => 'required',
-            'subtitle' => 'required',
-            'link' => 'required',
-            'status' => 'required',
-            'image' => 'required|mimes:png,jpg,jpeg|max:2048',
+            'id' => $this->isMethod('put') ? 'bail|required|integer|min:1|exists:slides,id' : 'prohibited',
+            'tagline' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'subtitle' => 'required|string|max:255',
+            'link' => 'required|string|max:255|url:http,https',
+            'status' => 'required|boolean',
+            'image' => [$this->isMethod('post') ? 'required' : 'nullable', 'image', 'mimes:png,jpg,jpeg', 'max:2048', 'dimensions:max_width=5000,max_height=5000'],
         ];
     }
 

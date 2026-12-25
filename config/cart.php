@@ -12,7 +12,9 @@ return [
     |
     */
 
-    'tax' => 21,
+    'tax' => (float) env('CART_TAX_RATE', 21),
+    'shipping_fee' => (int) env('CART_SHIPPING_FEE', 0),
+    'free_shipping_from' => (int) env('CART_FREE_SHIPPING_FROM', 0),
 
     /*
     |--------------------------------------------------------------------------

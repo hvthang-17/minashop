@@ -2,65 +2,65 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ThankYouForReview;
+use App\Http\Requests\CancelOrderRequest;
+use App\Http\Requests\ReviewRequest;
 use App\Models\Comment;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Transaction;
-use Carbon\Carbon;
+use App\Services\EmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
-use App\Services\EmailService;
-
 
 class UserController extends Controller
 {
-    public function index(){
+    public function index()
+    {
         return view('user.index');
     }
 
     public function orders()
     {
-        $orders = Order::where('user_id', Auth::user()->id)->orderBy('created_at','desc')->paginate(10);
+        $orders = Order::withCount('orderItems')->where('user_id', Auth::user()->id)->orderBy('created_at', 'desc')->paginate(10);
+
         return view('user.orders', compact('orders'));
     }
 
     public function order_details($order_id)
     {
-       $order = Order::where('user_id', Auth::user()->id)->where('id', $order_id)->first();
-       if($order)
-       {
-        $orderItems = OrderItem::where('order_id', $order_id)->orderBy('id')->paginate(12);
-        $transaction = Transaction::where('order_id', $order_id)->first();
-        return view('user.order-details', compact('order', 'orderItems', 'transaction'));
-       }
-       else
-       {
-        return redirect()->route('login');
-       }
-    }
+        $order = Order::where('user_id', Auth::user()->id)->where('id', $order_id)->first();
+        if ($order) {
+            $orderItems = OrderItem::with(['product.brand', 'product.category'])->where('order_id', $order_id)->orderBy('id')->paginate(12);
+            $transaction = $order->transaction;
 
-    public function order_cancel(Request $request)
-    {
-        $order = Order::where('user_id', Auth::id())->where('status', 'ordered')->findOrFail($request->order_id);
-        if ($order->transaction?->mode === 'vnpay') {
-            return back()->with('status', 'Vui lòng liên hệ cửa hàng để kiểm tra giao dịch VNPay trước khi hủy.');
+            return view('user.order-details', compact('order', 'orderItems', 'transaction'));
+        } else {
+            return redirect()->route('login');
         }
-        $order->status = "canceled";
-        $order->canceled_date = Carbon::now();
-        $order->save();
-        return back()->with('status','Đơn hàng đã được hủy thành công!');
     }
 
-    public function comment_store(Request $request, $productId)
+    public function order_cancel(CancelOrderRequest $request, \App\Services\OrderWorkflow $workflow)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'review' => 'required|string|max:500',
-            'rating' => 'required|integer|between:1,5',
-        ]);
+
+        $workflow->transition($request->integer('order_id'), 'canceled', Auth::id());
+
+        return back()->with('status', 'Đơn hàng đã được hủy thành công!');
+    }
+
+    public function retryPayment(Request $request, int $order_id, \App\Services\OrderWorkflow $workflow, \App\Services\VnPay $gateway)
+    {
+        $previous = Order::where('user_id', Auth::id())->findOrFail($order_id)->transaction;
+        $payment = $workflow->retry($order_id, Auth::id(), $request->ip(), $gateway);
+        if (session('vnp_cart.0') === $previous?->vnp_ref && session()->has('vnp_cart')) {
+            session()->put('vnp_cart.0', $payment->vnp_ref);
+        }
+
+        return redirect()->away($payment->payment_url);
+    }
+
+    public function comment_store(ReviewRequest $request, $productId)
+    {
+        \App\Models\Product::findOrFail($productId);
+        $validated = $request->validated();
 
         $comment = new Comment([
             'product_id' => $productId,

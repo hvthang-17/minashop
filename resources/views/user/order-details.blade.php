@@ -118,7 +118,8 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            @if (Session::has('status'))
+                            @if ($errors->any()) <p class="alert alert-danger">{{ $errors->first() }}</p> @endif
+                    @if (Session::has('status'))
                                 <p class="alert alert-success">{{ Session::get('status') }}</p>
                             @endif
                             <table class="table table-bordered">
@@ -136,20 +137,14 @@
                                     <td>{{ $order->created_at }}</td>
                                     <th>Ngày giao hàng</th>
                                     <td>{{ $order->delivered_date }}</td>
-                                    <th>Ngày hủy đơn</th>
-                                    <td>{{ $order->cancel_date }}</td>
+                                    <th>{{ $order->returned_at ? 'Ngày trả hàng' : 'Ngày hủy đơn' }}</th>
+                                    <td>{{ $order->returned_at ?? $order->canceled_date }}</td>
                                 </tr>
 
                                 <tr>
                                     <th>Trạng thái đơn hàng</th>
                                     <td colspan="5">
-                                        @if ($order->status == 'delivered')
-                                            <span class="badge bg-success">Đã giao</span>
-                                        @elseif($order->status == 'canceled')
-                                            <span class="badge bg-danger">Đã hủy</span>
-                                        @else
-                                            <span class="badge bg-warning">Đang xử lý</span>
-                                        @endif
+                                        <span class="badge {{ match ($order->status) { 'delivered' => 'bg-success', 'canceled', 'returned' => 'bg-danger', default => 'bg-warning' } }}">{{ \App\Models\Order::LABELS[$order->status] ?? $order->status }}</span>
                                     </td>
                                 </tr>
                             </table>
@@ -179,23 +174,23 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($order->orderItems as $item)
+                                    @foreach ($orderItems as $item)
                                         <tr>
                                             <td class="pname">
                                                 <div class="image">
-                                                    <img src="{{ asset('uploads/products/thumbnails') }}/{{ $item->product->image }}"
-                                                        alt="{{ $item->product->name }}" class="image">
+                                                    <img src="{{ asset('uploads/products/thumbnails') }}/{{ $item->product_snapshot['image'] ?? $item->product->image }}"
+                                                        alt="{{ $item->product_snapshot['name'] ?? $item->product->name }}" class="image">
                                                 </div>
                                                 <div class="name">
-                                                    <a href="{{ route('shop.product.details', ['product_slug' => $item->product->slug]) }}"
-                                                        target="_blank" class="body-title-2">{{ $item->product->name }}</a>
+                                                    <a @unless($item->product->trashed()) href="{{ route('shop.product.details', ['product_slug' => $item->product->slug]) }}" @endunless
+                                                        target="_blank" class="body-title-2">{{ $item->product_snapshot['name'] ?? $item->product->name }}</a>
                                                 </div>
                                             </td>
                                             <td class="text-center">{{ $item->price }} VNĐ</td>
                                             <td class="text-center">{{ $item->quantity }}</td>
-                                            <td class="text-center">{{ $item->product->SKU }}</td>
-                                            <td class="text-center">{{ $item->product->category->name }}</td>
-                                            <td class="text-center">{{ $item->product->brand->name }}</td>
+                                            <td class="text-center">{{ $item->product_snapshot['SKU'] ?? $item->product->SKU }}</td>
+                                            <td class="text-center">{{ $item->product_snapshot['category'] ?? $item->product->category?->name }}</td>
+                                            <td class="text-center">{{ $item->product_snapshot['brand'] ?? $item->product->brand?->name }}</td>
                                             <td class="text-center">{{ $item->options }}</td>
                                             <td class="text-center">{{ $item->rstatus == 0 ? 'Không' : 'Có' }}</td>
                                             <td class="text-center">
@@ -247,7 +242,10 @@
                                 </tr>
                                 <tr>
                                     <th>Tổng cộng</th>
-                                    <td>{{ $order->total }} VNĐ</td>
+                                    <td>{{ $order->total }} VNĐ
+                                @if ($order->shipping_fee > 0)<br><small>Phí vận chuyển {{ number_format($order->shipping_fee) }} VNĐ</small>@endif
+                                @if ($order->coupon_code)<br><small>Mã giảm giá {{ $order->coupon_code }}</small>@endif
+                            </td>
                                     <th>Phương thức thanh toán</th>
                                     <td>{{ strtoupper($transaction->mode) }}
                                 @if ($transaction->mode === 'vnpay')
@@ -261,7 +259,13 @@
                                 @endif</td>
                                     <th>Tình trạng</th>
                                     <td>
-                                        @if ($transaction->status == 'approved')
+                                        @if ($transaction->refund_status === 'pending')
+                                    <span class="badge bg-warning">Chờ xác nhận hoàn tiền</span>
+                                @elseif ($transaction->refund_status === 'rejected')
+                                    <span class="badge bg-danger">Hoàn tiền bị từ chối</span>
+                                @elseif ($transaction->review_reason)
+                                    <span class="badge bg-warning">Chờ đối soát</span>
+                                @elseif ($transaction->status == 'approved')
                                             <span class="badge bg-success">Đã duyệt</span>
                                         @elseif($transaction->status == 'declined')
                                             <span class="badge bg-danger">Bị từ chối</span>
@@ -276,7 +280,15 @@
                         </table>
                     </div>
 
-                    @if ($order->status == 'ordered' && $transaction?->mode !== 'vnpay')
+                    @if ($order->hasLatePayment())
+                        <p class="alert alert-warning">Cửa hàng cần đối soát giao dịch. Vui lòng không thanh toán lại.</p>
+                    @elseif ($order->canRetry())
+                        <form class="mt-3 text-end" action="{{ route('user.order.retry', $order->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn btn-primary">{{ $transaction->status === 'pending' ? 'Tiếp tục thanh toán' : 'Thanh toán lại' }}</button>
+                        </form>
+                    @endif
+                    @if (in_array('canceled', $order->nextStatuses(), true))
                         <div class="wg-box mt-5 text-right">
                             <form action="{{ route('user.order.cancel') }}" method="POST">
                                 @csrf

@@ -266,7 +266,7 @@
                         <div class="overflow-hidden position-relative h-100">
                             <div class="slideshow-character position-absolute bottom-0 pos_right-center">
                                 <img loading="lazy" src="{{ asset('uploads/slides') }}/{{ $slide->image }}" width="542"
-                                    height="733" alt="Woman Fashion 1"
+                                    height="733" alt="{{ $slide->tagline }}"
                                     class="slideshow-character__img animate animate_fade animate_btt animate_delay-9 w-auto h-auto" />
                                 <div class="character_markup type2">
                                     <p
@@ -635,7 +635,7 @@
 
                     <div class="col-md-6 mb-4">
                         <div class="banner-item position-relative">
-                            <img loading="lazy" src={{ asset('assets/images/banner/son.jpg') }} alt="Blazers"
+                            <img loading="lazy" src={{ asset('assets/images/banner/son.jpg') }} alt="Son môi"
                                 class="banner-img">
                             <div class="banner-content position-absolute text-center">
                                 <div class="banner-mark">Giá tri ân</div>
@@ -647,7 +647,7 @@
 
                     <div class="col-md-6 mb-4">
                         <div class="banner-item position-relative">
-                            <img loading="lazy" src={{ asset('assets/images/banner/matna.jpg') }} alt="Sportswear"
+                            <img loading="lazy" src={{ asset('assets/images/banner/matna.jpg') }} alt="Mặt nạ"
                                 class="banner-img">
                             <div class="banner-content position-absolute text-center">
                                 <div class="banner-mark">Giá tri ân</div>

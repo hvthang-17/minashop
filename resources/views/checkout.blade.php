@@ -30,6 +30,7 @@
       </div>
       <form name="checkout-form" action="{{route('cart.place.an.order')}}" method="POST">
         @csrf
+        <input type="hidden" name="checkout_key" value="{{ $checkoutKey }}">
         <div class="checkout-form">
           <div class="billing-info__wrapper">
             <div class="row">
@@ -65,56 +66,56 @@
             <div class="row mt-5">
               <div class="col-md-6">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="name" required="" value="{{old('name')}}">
+                  <input type="text" class="form-control" id="name" name="name" required="" value="{{old('name')}}">
                   <label for="name">Họ và tên *</label>
                   @error('name') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="phone" required="" value="{{old('phone')}}">
+                  <input type="text" class="form-control" id="phone" name="phone" required="" value="{{old('phone')}}">
                   <label for="phone">Số điện thoại *</label>
                   @error('phone') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="address" required="" value="{{old('address')}}">
+                  <input type="text" class="form-control" id="address" name="address" required="" value="{{old('address')}}">
                   <label for="address">Số nhà, tên đường *</label>
                   @error('address') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="locality" required="" value="{{old('locality')}}">
+                  <input type="text" class="form-control" id="locality" name="locality" required="" value="{{old('locality')}}">
                   <label for="locality">Phường / Xã *</label>
                   @error('locality') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="zip" required="" value="{{old('zip')}}">
+                  <input type="text" class="form-control" id="zip" name="zip" required="" value="{{old('zip')}}">
                   <label for="zip">Mã bưu điện *</label>
                   @error('zip') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-floating mt-3 mb-3">
-                  <input type="text" class="form-control" name="state" required="" value="{{old('state')}}">
+                  <input type="text" class="form-control" id="state" name="state" required="" value="{{old('state')}}">
                   <label for="state">Quận / Huyện *</label>
                   @error('state') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="city" required="" value="{{old('city')}}">
+                  <input type="text" class="form-control" id="city" name="city" required="" value="{{old('city')}}">
                   <label for="city">Tỉnh / Thành phố *</label>
                   @error('city') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
               </div>
               <div class="col-md-12">
                 <div class="form-floating my-3">
-                  <input type="text" class="form-control" name="landmark" required="" value="{{old('landmark')}}">
+                  <input type="text" class="form-control" id="landmark" name="landmark" required="" value="{{old('landmark')}}">
                   <label for="landmark">Điểm nhận biết *</label>
                   @error('landmark') <span class="text-danger">{{$message}}</span> @enderror
                 </div>
@@ -164,7 +165,7 @@
                         </tr>
                         <tr>
                           <th>Vận chuyển</th>
-                          <td class="text-right">Miễn phí</td>
+                          <td class="text-right">{{ $amounts['shipping_fee'] ? number_format($amounts['shipping_fee']).' VNĐ' : 'Miễn phí' }}</td>
                         </tr>
                         <tr>
                           <th>VAT</th>
@@ -185,21 +186,22 @@
                     </tr>
                     <tr>
                       <th>VẬN CHUYỂN</th>
-                      <td class="text-right">Miễn phí vận chuyển</td>
+                      <td class="text-right">{{ $amounts['shipping_fee'] ? number_format($amounts['shipping_fee']).' VNĐ' : 'Miễn phí vận chuyển' }}</td>
                     </tr>
                     <tr>
                       <th>VAT</th>
-                      <td class="text-right">{{Cart::instance('cart')->tax()}} VNĐ</td>
+                      <td class="text-right">{{number_format($amounts['tax'], 2)}} VNĐ</td>
                     </tr>
                     <tr>
                       <th>TỔNG CỘNG</th>
-                      <td class="text-right">{{Cart::instance('cart')->total()}} VNĐ</td>
+                      <td class="text-right">{{number_format($amounts['total'], 2)}} VNĐ</td>
                     </tr>
                   </tbody>
                 </table>
                 @endif
               </div>
               <div class="checkout__payment-methods">
+                @if(session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
                 @error("mode") <div class="alert alert-danger">{{ $message }}</div> @enderror
 
                 <div class="form-check">
@@ -222,12 +224,17 @@
                 </div>
 
               </div>
-              <button class="btn btn-primary btn-checkout">ĐẶT HÀNG</button>
+              <button type="submit" class="btn btn-primary btn-checkout">ĐẶT HÀNG</button>
             </div>
           </div>
         </div>
       </form>
     </section>
+    <script>
+        const checkoutForm = document.forms['checkout-form'];
+        checkoutForm.addEventListener('submit', () => checkoutForm.querySelector('.btn-checkout').disabled = true);
+        window.addEventListener('pageshow', () => checkoutForm.querySelector('.btn-checkout').disabled = false);
+    </script>
   </main>
 
 @endsection

@@ -2,22 +2,11 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-class BrandRequest extends FormRequest
+class BrandRequest extends CatalogRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
-        return [
-            'name' => 'required|string|max:255',
-            'slug' => 'required|unique:brands,slug,' . ($this->route('id') ?? $this->id) . '|string|max:255',  
-            'image' => 'nullable|mimes:png,jpg,jpeg|max:2048',
-        ];
+        return $this->catalogRules('brands');
     }
 
     public function messages(): array

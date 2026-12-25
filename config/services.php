@@ -35,10 +35,16 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'key' => env('GOOGLE_GEMINI_API_KEY'),
+        'daily_limit' => env('GEMINI_DAILY_LIMIT', 500),
+        'model' => env('GOOGLE_GEMINI_MODEL', 'gemini-2.0-flash'),
+    ],
+
     'paypal' => [
-    'client_id' => env('PAYPAL_CLIENT_ID'),
-    'secret' => env('PAYPAL_CLIENT_SECRET'),
-    'mode' => env('PAYPAL_MODE', 'sandbox'),
-],
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'secret' => env('PAYPAL_CLIENT_SECRET'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+    ],
 
 ];

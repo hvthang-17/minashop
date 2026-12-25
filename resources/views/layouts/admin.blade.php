@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8">
@@ -26,9 +26,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
     @stack("styles")
+    <link rel="stylesheet" href="{{ asset('assets/css/usability.css') }}">
 </head>
 
-<body class="body">
+<body class="body"><a href="#admin-content" class="skip-content">Đến nội dung chính</a>
     <div id="wrapper">
         <div id="page" class="">
             <div class="layout-wrap">
@@ -330,7 +331,7 @@
                     </div>
                     <div class="main-content">
 
-                        @yield('content')
+                        <div id="admin-content" tabindex="-1"></div>@yield('content')
 
 
                         <div class="bottom-page">
@@ -368,15 +369,15 @@
                                 var url =
                                     "{{ route('admin.product.edit', ['id' => ':product_id']) }}";
                                 var link = url.replace(':product_id', item.id);
-                                $("#box-content-search").append(`
+                                const result = $(`
                             <ul>
                                 <li class="product-item gap14 mb-10">
                                     <div class="image no-bg">
-                                        <img src="{{ asset('uploads/products/thumbnails') }}/${item.image}" alt="${item.name}">
+                                        <img src="{{ asset('uploads/products/thumbnails') }}/${encodeURIComponent(item.image ?? "")}" alt="">
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="${link}" class="body-text">${item.name}</a>
+                                            <a href="${link}" class="body-text"></a>
                                         </div>
                                     </div>
                                 </li>
@@ -385,6 +386,9 @@
                                 </li>
                             </ul>
                         `);
+                                result.find('img').attr('alt', item.name);
+                                result.find('a.body-text').text(item.name);
+                                $("#box-content-search").append(result);
 
                             });
                         }

@@ -190,7 +190,8 @@
                     </fieldset>
 
                 </div>
-                <div class="cols gap10">
+                @include('admin.product-options')
+                    <div class="cols gap10">
                     <button class="tf-button w-full" type="submit">Thêm</button>
                 </div>
             </div>

@@ -56,7 +56,7 @@
               <tr>
                 <td>
                   <div class="shopping-cart__product-item">
-                    <img loading="lazy" src="{{ $item->model ? asset('uploads/products/thumbnails/' . $item->model->image) : asset('images/default.png') }}" width="120" height="120" alt="{{$item->name}}" />
+                    <img loading="lazy" src="{{ isset($images[$item->id]) ? asset('uploads/products/thumbnails/' . $images[$item->id]) : asset('images/default.png') }}" width="120" height="120" alt="{{$item->name}}" />
                   </div>
                 </td>
                 <td>
@@ -69,16 +69,16 @@
                 </td>
                 <td>
                   <div class="qty-control position-relative">
-                    <input type="number" name="quantity" value="{{$item->qty}}" min="1" class="qty-control__number text-center">
+                    <input type="number" aria-label="Số lượng" name="quantity" value="{{$item->qty}}" min="1" class="qty-control__number text-center">
                     <form method="POST" action="{{route('cart.qty.decrease', ['rowId'=>$item->rowId])}}">
                       @csrf
                       @method('PUT')
-                      <div class="qty-control__reduce">-</div>
+                      <button type="button" aria-label="Giảm số lượng" class="qty-control__reduce">-</button>
                     </form>
                     <form method="POST" action="{{route('cart.qty.increase', ['rowId'=>$item->rowId])}}">
                       @csrf
                       @method('PUT')
-                      <div class="qty-control__increase">+</div>
+                      <button type="button" aria-label="Tăng số lượng" class="qty-control__increase">+</button>
                     </form>
                   </div>
                 </td>
@@ -89,7 +89,7 @@
                   <form method="POST" action="{{route('cart.item.remove', ['rowId'=>$item->rowId])}}">
                     @csrf
                     @method('DELETE')
-                    <a href="javascript:void(0)" class="remove-cart">
+                    <a href="javascript:void(0)" aria-label="Xóa {{ $item->name }} khỏi giỏ" class="remove-cart">
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="#767676" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0.259435 8.85506L9.11449 0L10 0.885506L1.14494 9.74056L0.259435 8.85506Z" />
                         <path d="M0.885506 0.0889838L9.74057 8.94404L8.85506 9.82955L0 0.97449L0.885506 0.0889838Z" />
@@ -109,14 +109,14 @@
             @if(!Session::has('coupon'))
               <form action="{{route('cart.coupon.apply')}}" method="POST" class="position-relative bg-body">
                 @csrf
-                <input class="form-control" type="text" name="coupon_code" placeholder="Mã giảm giá" value="">
+                <input class="form-control" type="text" name="coupon_code" aria-label="Mã giảm giá" placeholder="Mã giảm giá" value="">
                 <input class="btn-link fw-medium position-absolute top-0 end-0 h-100 px-4" type="submit" value="ÁP DỤNG MÃ GIẢM GIÁ">
               </form>
             @else
               <form action="{{route('cart.coupon.remove')}}" method="POST" class="position-relative bg-body">
                 @csrf
                 @method('DELETE')
-                <input class="form-control" type="text" name="coupon_code" placeholder="Mã giảm giá" value="@if(Session::has('coupon')) {{Session::get('coupon')['code']}} Đã áp dụng! @endif">
+                <input class="form-control" type="text" name="coupon_code" aria-label="Mã giảm giá" placeholder="Mã giảm giá" value="@if(Session::has('coupon')) {{Session::get('coupon')['code']}} Đã áp dụng! @endif">
                 <input class="btn-link fw-medium position-absolute top-0 end-0 h-100 px-4" type="submit" value="XÓA MÃ GIẢM GIÁ">
               </form>
             @endif
@@ -157,7 +157,7 @@
                   </tr>
                   <tr>
                     <th>Vận chuyển</th>
-                    <td>Miễn phí</td>
+                    <td>{{ $amounts['shipping_fee'] ? number_format($amounts['shipping_fee']).' VNĐ' : 'Miễn phí' }}</td>
                   </tr>
                   <tr>
                     <th>VAT</th>
@@ -178,15 +178,15 @@
                   </tr>
                   <tr>
                     <th>Vận chuyển</th>
-                    <td>Miễn phí</td>
+                    <td>{{ $amounts['shipping_fee'] ? number_format($amounts['shipping_fee']).' VNĐ' : 'Miễn phí' }}</td>
                   </tr>
                   <tr>
                     <th>VAT</th>
-                    <td>{{Cart::instance('cart')->tax()}} VNĐ</td>
+                    <td>{{number_format($amounts['tax'], 2)}} VNĐ</td>
                   </tr>
                   <tr>
                     <th>Tổng cộng</th>
-                    <td>{{Cart::instance('cart')->total()}} VNĐ</td>
+                    <td>{{number_format($amounts['total'], 2)}} VNĐ</td>
                   </tr>
                 </tbody>
               </table>

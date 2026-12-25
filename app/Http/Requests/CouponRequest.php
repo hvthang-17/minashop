@@ -3,10 +3,10 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CouponRequest extends FormRequest
 {
-
     public function authorize(): bool
     {
         return true;
@@ -14,12 +14,20 @@ class CouponRequest extends FormRequest
 
     public function rules(): array
     {
+        $unique = Rule::unique('coupons', 'code');
+        if ($this->isMethod('put')) {
+            $unique->ignore($this->integer('id'));
+        }
+
         return [
-            'code' => 'required|unique:coupons,code,' .  ($this->route('id') ?? $this->id) ,
-            'type' => 'required',
-            'value' => 'required|numeric',
-            'cart_value' => 'required|numeric',
-            'expiry_date' => 'required|date|after:today',
+            'id' => $this->isMethod('put') ? 'bail|required|integer|min:1|exists:coupons,id' : 'prohibited',
+            'code' => ['bail', 'required', 'string', 'max:255', $unique],
+            'type' => 'required|string|in:fixed,percent',
+            'value' => ['required', 'numeric', 'decimal:0,2', 'gt:0', $this->input('type') === 'percent' ? 'max:100' : 'max:9999999999999.99'],
+            'cart_value' => 'required|numeric|decimal:0,2|between:0,9999999999999.99',
+            'usage_limit' => 'nullable|integer|between:1,4294967295',
+            'per_user_limit' => 'nullable|integer|between:1,4294967295',
+            'expiry_date' => 'required|date_format:Y-m-d|after:today',
         ];
     }
 

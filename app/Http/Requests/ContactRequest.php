@@ -14,10 +14,10 @@ class ContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|max:100',
-            'email' => 'required|email',
+            'name' => 'required|string|max:100',
+            'email' => 'required|string|email|max:255',
             'phone' => 'required|numeric|digits:10',
-            'comment' => 'required|max:1000',
+            'comment' => 'required|string|max:255',
         ];
     }
 
@@ -32,7 +32,7 @@ class ContactRequest extends FormRequest
             'phone.numeric' => 'Số điện thoại phải là số!',
             'phone.digits' => 'Số điện thoại phải có đúng 10 chữ số!',
             'comment.required' => 'Bình luận là bắt buộc!',
-            'comment.max' => 'Bình luận không được dài quá 1000 ký tự!',
+            'comment.max' => 'Bình luận không được dài quá 255 ký tự!',
         ];
     }
 }

@@ -620,6 +620,7 @@ function pureFadeOut(e) {
         if ($mobileDropdown) {
           $mobileMenuActivator && $mobileMenuActivator.addEventListener('click', function(event) {
             event.preventDefault();
+            $mobileMenuActivator.setAttribute('aria-expanded', String(!document.body.classList.contains(_this.selectors.mobileMenuActiveClass)));
             if (document.body.classList.contains(_this.selectors.mobileMenuActiveClass)) {
               document.body.classList.remove(_this.selectors.mobileMenuActiveClass);
               _this.$header.style.paddingRight = '';
@@ -631,6 +632,12 @@ function pureFadeOut(e) {
             }
           });
 
+          document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && $mobileMenuActivator && document.body.classList.contains(_this.selectors.mobileMenuActiveClass)) {
+              $mobileMenuActivator.click();
+              $mobileMenuActivator.focus();
+            }
+          });
           const $mobileMenu = $mobileDropdown.querySelector('.navigation__list');
           let menuMaxHeight = $mobileMenu.offsetHeight;
           $mobileMenu && $mobileMenu.querySelectorAll(_this.selectors.mobileSubNavOpen).forEach($btn => {

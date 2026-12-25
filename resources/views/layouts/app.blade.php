@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8">
@@ -8,7 +8,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    @include('layouts.metadata')
 
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
     <meta name="author" content="surfside media" />
@@ -24,9 +24,11 @@
         integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/usability.css') }}">
 </head>
 
 <body class="gradient-bg">
+    <a class="skip-content" href="#main-content">Đến nội dung chính</a>
     <svg class="d-none">
         <symbol id="icon_nav" viewBox="0 0 25 18">
             <rect width="25" height="2" />
@@ -292,21 +294,21 @@
     </style>
     <div class="header-mobile header_sticky">
         <div class="container d-flex align-items-center h-100">
-            <a class="mobile-nav-activator d-block position-relative" href="#">
+            <a aria-label="Mở hoặc đóng menu" aria-expanded="false" class="mobile-nav-activator d-block position-relative" href="#">
                 <svg class="nav-icon" width="25" height="18" viewBox="0 0 25 18"
                     xmlns="http://www.w3.org/2000/svg">
                     <use href="#icon_nav" />
                 </svg>
-                <button class="btn-close-lg position-absolute top-0 start-0 w-100"></button>
+                <span aria-hidden="true" class="btn-close-lg position-absolute top-0 start-0 w-100"></span>
             </a>
 
             <div class="logo">
                 <a href="{{ route('home.index') }}">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Uomo" class="logo__image d-block" />
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Mina Shop" class="logo__image d-block" />
                 </a>
             </div>
 
-            <a href="#" class="header-tools__item header-tools__cart js-open-aside" data-aside="cartDrawer">
+            <a href="{{ route('cart.index') }}" aria-label="Giỏ hàng" class="header-tools__item header-tools__cart">
                 <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <use href="#icon_cart" />
@@ -320,15 +322,15 @@
             <div class="container">
                 <form action="#" method="GET" class="search-field position-relative mt-4 mb-3">
                     <div class="position-relative">
-                        <input class="search-field__input w-100 border rounded-1" type="text"
+                        <input aria-label="Tìm sản phẩm" class="search-field__input w-100 border rounded-1" type="text"
                             name="search-keyword" />
-                        <button class="btn-icon search-popup__submit pb-0 me-2" type="submit">
+                        <button aria-label="Tìm kiếm" class="btn-icon search-popup__submit pb-0 me-2" type="submit">
                             <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
                                 <use href="#icon_search" />
                             </svg>
                         </button>
-                        <button class="btn-icon btn-close-lg search-popup__reset pb-0 me-2" type="reset"></button>
+                        <button aria-label="Xóa tìm kiếm" class="btn-icon btn-close-lg search-popup__reset pb-0 me-2" type="reset"></button>
                     </div>
 
                     <div class="position-absolute start-0 top-100 m-0 w-100">
@@ -423,7 +425,7 @@
             <div class="header-desk header-desk_type_1">
                 <div class="logo">
                     <a href="{{ route('home.index') }}">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="Uomo"
+                        <img src="{{ asset('assets/images/logo.png') }}" alt="Mina Shop"
                             class="logo__image d-block" />
                     </a>
                 </div>
@@ -464,16 +466,16 @@
                             <form action="#" method="GET" class="search-field container">
                                 <p class="text-uppercase text-secondary fw-medium mb-4">Bạn đang tìm kiếm gì?</p>
                                 <div class="position-relative">
-                                    <input class="search-field__input search-popup__input w-100 fw-medium"
+                                    <input aria-label="Tìm sản phẩm" class="search-field__input search-popup__input w-100 fw-medium"
                                         type="text" name="search-keyword" id="search-input"
                                         placeholder="Tìm kiếm sản phẩm" />
-                                    <button class="btn-icon search-popup__submit" type="submit">
+                                    <button aria-label="Tìm kiếm" class="btn-icon search-popup__submit" type="submit">
                                         <svg class="d-block" width="20" height="20" viewBox="0 0 20 20"
                                             fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <use href="#icon_search" />
                                         </svg>
                                     </button>
-                                    <button class="btn-icon btn-close-lg search-popup__reset" type="reset"></button>
+                                    <button aria-label="Xóa tìm kiếm" class="btn-icon btn-close-lg search-popup__reset" type="reset"></button>
                                 </div>
 
                                 <div class="search-popup__results">
@@ -487,7 +489,7 @@
 
                     @guest
                         <div class="header-tools__item hover-container">
-                            <a href="{{ route('login') }}" class="header-tools__item">
+                            <a aria-label="Đăng nhập" href="{{ route('login') }}" class="header-tools__item">
                                 <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <use href="#icon_user" />
@@ -508,7 +510,7 @@
                     @endguest
 
 
-                    <a href="{{ route('wishlist.index') }}" class="header-tools__item header-tools__cart">
+                    <a aria-label="Yêu thích" href="{{ route('wishlist.index') }}" class="header-tools__item header-tools__cart">
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                             xmlns="http://www.w3.org/2000/svg">
                             <use href="#icon_heart" />
@@ -519,7 +521,7 @@
                         @endif
                     </a>
 
-                    <a href="{{ route('cart.index') }}" class="header-tools__item header-tools__cart">
+                    <a aria-label="Giỏ hàng" href="{{ route('cart.index') }}" class="header-tools__item header-tools__cart">
                         <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                             xmlns="http://www.w3.org/2000/svg">
                             <use href="#icon_cart" />
@@ -534,6 +536,7 @@
         </div>
     </header>
 
+    <div id="main-content" tabindex="-1"></div>
     @yield('content')
 
     <hr class="mt-5 text-secondary" />
@@ -731,16 +734,16 @@
                             $.each(data, function(index, item) {
                                 var url =
                                     "{{ route('shop.product.details', ['product_slug' => ':product_slug']) }}";
-                                var link = url.replace(':product_slug', item.slug);
-                                $("#box-content-search").append(`
+                                var link = url.replace(':product_slug', encodeURIComponent(item.slug));
+                                const result = $(`
                             <ul>
                                 <li class="product-item gap14 mb-10">
                                     <div class="image no-bg">
-                                        <img src="{{ asset('uploads/products/thumbnails') }}/${item.image}" alt="${item.name}">
+                                        <img src="{{ asset('uploads/products/thumbnails') }}/${encodeURIComponent(item.image ?? "")}" alt="">
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="${link}" class="body-text">${item.name}</a>
+                                            <a href="${link}" class="body-text"></a>
                                         </div>
                                     </div>
                                 </li>
@@ -749,6 +752,9 @@
                                 </li>
                             </ul>
                         `);
+                                result.find('img').attr('alt', item.name);
+                                result.find('a.body-text').text(item.name);
+                                $("#box-content-search").append(result);
 
                             });
                         }

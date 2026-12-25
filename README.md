@@ -186,8 +186,10 @@ laravel11ecommerce/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── AdminController.php    # Quản lý chức năng Admin
-│   │   │   ├── CartController.php     # Quản lý giỏ hàng & thanh toán
+│   │   │   ├── Admin/                 # Controller theo từng chức năng quản trị
+│   │   │   ├── CartController.php     # Quản lý giỏ hàng
+│   │   │   ├── CheckoutController.php # Đặt hàng và xác nhận đơn
+│   │   │   ├── PaymentController.php  # Xử lý Return URL và IPN
 │   │   │   ├── ChatController.php     # Xử lý Chatbot AI Gemini
 │   │   │   ├── HomeController.php     # Trang chủ, liên hệ, tìm kiếm
 │   │   │   ├── ShopController.php     # Danh mục & chi tiết sản phẩm
@@ -213,9 +215,38 @@ laravel11ecommerce/
 ## Triển khai VNPay 2.1.0
 
 1. Cấu hình các biến VNP trong .env bằng thông tin đúng môi trường. Đặt APP_URL và VNP_RETURN_URL cùng tên miền với trang thanh toán để duy trì phiên đăng nhập. Nếu khóa từng được lưu trong mã nguồn, hãy đổi khóa trước khi triển khai.
-2. Sao lưu dữ liệu, chạy `php artisan config:clear` và `php artisan migrate --path=database/migrations/2026_12_18_000001_add_vnpay_to_transactions.php` trên hệ thống đã có bảng transactions. Với cơ sở dữ liệu mới, chạy `php artisan migrate`.
+2. Sao lưu cơ sở dữ liệu, chạy `php artisan config:clear`, kiểm tra `php artisan migrate:status`, rồi chạy `php artisan migrate`. Giữ nguyên APP_KEY để đọc được các liên kết thanh toán đã mã hóa.
 3. Đăng ký IPN với VNPay tại `https://<ten-mien-cong-khai>/payment/vnpay-ipn` (GET). VNPay cần truy cập được địa chỉ này qua Internet. Trình duyệt quay về `/payment/vnpay-return` chỉ để hiển thị kết quả.
 4. Thử thanh toán trên sandbox. Kiểm tra mã tham chiếu, số tiền và trạng thái trong chi tiết đơn. Khi IPN thành công, giao dịch chuyển sang approved. Khi IPN báo thất bại, đơn bị hủy và tồn kho được hoàn lại một lần.
-5. Liên kết thanh toán có hạn 15 phút. Nếu không nhận IPN, đơn vẫn giữ hàng. Đối soát theo vnp_ref trên cổng quản trị VNPay, kiểm tra kết nối và yêu cầu gửi lại IPN trước khi xử lý đơn. Giao dịch cũ lưu dưới tên paypal không có mã tham chiếu mới và cần đối soát riêng. Hoàn tiền qua VNPay cần xử lý riêng.
+5. Cấu hình `VNP_API_URL` và `VNP_MERCHANT_IP` theo môi trường và IP của máy chủ gọi API. Cấu hình mặc định dành cho Sandbox. Bật xác minh TLS và cài CA hợp lệ cho PHP.
+6. Lệnh `composer run dev` khởi động cả bộ lập lịch. Nếu chạy riêng Laravel, dùng `php artisan schedule:work` khi phát triển hoặc cấu hình hệ điều hành chạy `php artisan schedule:run` mỗi phút trên máy chủ. Laravel chạy `vnpay:reconcile` mỗi 5 phút cho các liên kết quá 15 phút và yêu cầu hoàn tiền đang chờ. Kiểm tra lịch bằng `php artisan schedule:list`. Để truy vấn một đơn đang chờ, chạy `php artisan vnpay:reconcile --order=123` với mã đơn tương ứng.
+7. Với lỗi mạng, chữ ký sai, mã 99 hoặc trạng thái chưa rõ, giữ hàng và đối soát trên cổng quản trị VNPay. Không gửi lại yêu cầu hoàn tiền khi chưa có kết quả cuối. Giao dịch cũ mang tên paypal thiếu mã tham chiếu cần đối soát riêng.
+
+### Quy trình đơn hàng
+
+- Đơn chờ xác nhận đi qua xác nhận, chuẩn bị hàng, đang giao và đã giao. Khách có thể hủy đơn COD chưa giao cho bên vận chuyển. Kho chỉ được cộng lại một lần.
+- Trong chi tiết đơn khách hàng, tiếp tục thanh toán sẽ mở lại liên kết còn hạn. Khi VNPay xác nhận giao dịch lỗi, thanh toán lại tạo một lượt giao dịch mới trên cùng đơn sau khi kiểm tra giá, tồn kho và mã giảm giá.
+- Tại chi tiết đơn quản trị, chỉ yêu cầu hoàn toàn bộ sau khi xác nhận hủy đơn chưa gửi hoặc nhận lại đủ hàng đã giao. Với COD, quản trị viên phải trả tiền cho khách trước khi ghi nhận. Với VNPay, chỉ hoàn kho khi cổng xác nhận hoàn tiền. Đơn đang vận chuyển chưa được hoàn trực tiếp.
+- `CART_TAX_RATE` tính theo phần trăm sau giảm giá, mặc định 21. `CART_SHIPPING_FEE` và `CART_FREE_SHIPPING_FROM` tính bằng đồng. Mặc định phí bằng 0, ngưỡng bằng 0 nghĩa là không áp dụng ngưỡng. Ngưỡng dùng giá sau giảm trước thuế. Chạy lại config:clear sau khi sửa .env.
+- Để trống giới hạn lượt dùng nếu không giới hạn. Đơn đang giữ chỗ cũng tính lượt dùng, đơn bị hủy trả lại lượt. Không thể khôi phục mã giảm giá của các đơn trước migration nếu trước đó chưa lưu mã.
+- Khi nâng cấp, thông tin sản phẩm của đơn cũ được sao chép theo danh mục tại thời điểm migration. Sau khi đã có đơn mới, hãy phục hồi từ bản sao đã kiểm tra nếu cần quay lại phiên bản trước. Không dùng migrate:fresh trên dữ liệu thật.
 
 Chạy kiểm thử với PHP có pdo_sqlite bằng `php vendor/phpunit/phpunit/phpunit tests/Feature/VnPayTest.php`. Xem [tài liệu ký dữ liệu và IPN của VNPay](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html).
+
+## Vận hành cache, hàng đợi và kiểm thử
+
+- Trang chủ và cửa hàng lưu danh mục, thương hiệu kèm số sản phẩm, slide và khoảng giá trong 5 phút. Khi cập nhật qua Eloquent, hệ thống xóa cache liên quan sau khi ghi thành công. Nếu sửa trực tiếp bằng SQL, có thể cần đợi hết thời hạn này. Khi đặt hàng, hệ thống kiểm tra lại giá và tồn kho trong cơ sở dữ liệu.
+- Dùng `QUEUE_CONNECTION=database` và `CACHE_STORE=database` với các bảng do migration có sẵn tạo. Đặt `CACHE_PREFIX` riêng nếu nhiều ứng dụng dùng chung kho cache.
+- `composer run dev` chạy cả worker và bộ lập lịch. Nếu chạy từng dịch vụ riêng, duy trì thêm `php artisan queue:work --tries=3` và `php artisan schedule:work`. Sau khi triển khai mã mới, dùng `php artisan queue:restart` để worker nạp lại mã.
+- Email xác nhận đơn và cảm ơn đánh giá vào hàng đợi sau khi giao dịch được ghi nhận. Mỗi email có tối đa 3 lần thử, các lần thử lại cách 30 và 120 giây. Kiểm tra bằng `php artisan queue:failed`, xác minh tình trạng gửi trước khi chạy `php artisan queue:retry <uuid>`.
+- Chạy `php vendor/bin/phpunit` để kiểm thử trên SQLite trong bộ nhớ và `npm run build` để kiểm tra tài nguyên giao diện. GitHub Actions chạy các kiểm tra này khi push hoặc mở pull request. CI dùng dữ liệu tạm và không cần khóa VNPay, Gemini hay SMTP thật.
+
+## Sản phẩm, báo cáo và thông báo
+
+- Khi nâng cấp, sao lưu dữ liệu trước khi chạy `php artisan migrate`. Các cột mới cho biến thể và lô hàng đều cho phép để trống. Không tự gán hạn sử dụng cho sản phẩm cũ.
+- Trong trang thêm hoặc sửa sản phẩm, mở mục **Biến thể, lô hàng và thông tin mỹ phẩm**. Mỗi lô hoặc quy cách có SKU, giá và tồn kho riêng. Dùng cùng mã nhóm, danh mục và thương hiệu để liên kết các lựa chọn. Tạo SKU mới khi đổi lô để bảo toàn lịch sử và việc hoàn kho.
+- Sản phẩm được bán đến hết ngày ghi trên bao bì theo giờ Việt Nam. Từ ngày tiếp theo, sản phẩm bị loại khỏi danh sách mua, gợi ý và sitemap. Trang chi tiết cũ vẫn mở được để xem thông tin. Việc đặt hàng và thanh toán lại đều kiểm tra lô và hạn dùng.
+- Bảng quản trị tách giá trị đơn đặt khỏi tổng đơn đã thanh toán. Tổng thực nhận dựa trên giao dịch mới nhất đã duyệt, loại đơn hủy, trả hàng, yêu cầu hoàn tiền và giao dịch cần đối soát. Báo cáo dùng thời điểm kiểm tra thanh toán hoặc cập nhật giao dịch, không trừ phí ngân hàng. Cảnh báo hiển thị tối đa 5 sản phẩm có tồn kho từ 5 trở xuống, 10 lô đã hoặc sắp hết hạn trong 30 ngày và 10 đơn cần đối soát.
+- Email theo dõi đơn được xếp hàng sau khi ghi nhận thay đổi trạng thái xử lý, giao hàng, hủy COD hoặc hoàn tiền. Duy trì queue worker theo hướng dẫn vận hành.
+- `GEMINI_DAILY_LIMIT` giới hạn số lượt gọi Gemini của toàn ứng dụng mỗi ngày theo giờ Việt Nam, mặc định 500. Dùng cache dùng chung giữa các worker. Đặt bằng 0 để chỉ dùng gợi ý từ danh mục. Không cần khóa Gemini để hiển thị thẻ sản phẩm phù hợp.
+- Sitemap tại `/sitemap.xml` dùng tên miền đang truy cập. Dùng URL công khai của cửa hàng khi khai báo sitemap.

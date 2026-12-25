@@ -239,8 +239,9 @@
                             <span class="alert alert-danger text-center">{{ $message }}</span>
                         @enderror
                     </div>
+                    @include('admin.product-options')
                     <div class="cols gap10">
-                        <button class="tf-button w-full" type="submit">Cập nhật</button>
+                    <button class="tf-button w-full" type="submit">Cập nhật</button>
                     </div>
                 </div>
             </form>

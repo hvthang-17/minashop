@@ -2,22 +2,11 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-class CategoryRequest extends FormRequest
+class CategoryRequest extends CatalogRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
-        return [
-            'name' => 'required|string|max:255',
-            'slug' => 'required|unique:categories,slug,' . $this->id . '|string|max:255',
-            'image' => 'nullable|mimes:png,jpg,jpeg|max:2048',
-        ];
+        return $this->catalogRules('categories');
     }
 
     public function messages(): array
